@@ -4,14 +4,15 @@
 
 | 확인할 것 | 현재 값 |
 | --- | --- |
-| 갱신일 | 2026-11-27 KST |
+| 갱신일 | 2026-12-04 KST |
 | 현재 작업 | — |
-| 다음 작업 | [DEV-14 · 공고 상세 날짜 3종 로컬 재개 확인](tasks/DEV-14.md#dev-14-20261127-local-resume) |
-| 다음 첫 행동 | POL-09와 기존 공고 상세 타입·mapper·화면을 두 시안에 대조해 현장설명일·기준일·수집일의 결측 표시와 검증 범위를 정리한다. [DEV-14 인계](tasks/DEV-07.md#dev-07-handoff) |
+| 다음 작업 | [DEV-17 · 연도별 최신 정보·갱신 안내](tasks/DEV-17.md#dev-17-20261204-handoff) |
+| 다음 첫 행동 | POL-12 D3와 DEV-08의 나의 회사 조회를 출처별 최신 자료 식별·연도·기준일·실패 상태의 현행 계약에 대조한다. [DEV-17 인계](tasks/DEV-17.md#dev-17-20261204-handoff) |
 | 프론트 작업 순서 | [프론트 우선 작업과 실제 통합 QA 일정](#frontend-first-20261126) |
 | 백엔드 확인 기준 | [Plane `mate-pjt`](https://app.plane.so/mate-pjt/projects/35b602a8-3664-40f5-8c83-91ce49fe7c7b/issues/) · [테스트 Swagger](https://api-test.mate-bid.com/swagger-ui/index.html) |
 | DEV-58 홈 안내 결정 | 공개 전 개발 단계의 홈과 검색·공유 설명은 기존 문구를 사용한다. 기능 연결을 마친 뒤 공개 배포 전에 안내와 실제 동선을 다시 대조한다. [사용자 결정과 재개 조건](tasks/DEV-58.md#dev-58-20261126-figma-copy-decision) |
 | 11/27 프론트 승인 범위 | [알림 자동 갱신](tasks/DEV-07.md#dev-07-20261127-local-resume) · [공고 상세 날짜](tasks/DEV-14.md#dev-14-20261127-local-resume). 실행 서버 확인과 실제 통합 검증은 [공동 QA 일정](#frontend-first-20261126)에서 이어간다. |
+| DEV-14 검증 근거 | 기존 공개 상세에 현장설명일·기준일·수집일을 연결했다. 자동 검사, 두 브라우저 폭과 두 리뷰를 확인했다. 실서버의 실행 식별자와 날짜 표본은 공동 QA에서 이어간다. [상세 QA](../../qa/bid-detail.md#dev-14-local-qa) · [리뷰](reviews/DEV-14.md#dev-14-review) · [Git 전달 기준](tasks/DEV-14.md#dev-14-delivery) |
 | DEV-07 검증 근거 | 변경 신호와 재연결에 공통 목록·건수 조회를 연결했다. 자동 검사, Chrome 42개와 두 리뷰를 확인했다. 실제 NSIG 0통과·12차단은 공동 일정에 남긴다. [알림 QA](../../qa/alarms.md#dev-07-local-qa) · [리뷰](reviews/DEV-07.md#dev-07-review) · [Git 전달 기준](tasks/DEV-07.md#dev-07-delivery) |
 | DEV-08 검증 근거 | 나의 회사에서 업종·공종별 평가액과 기업 인증 3종을 읽는다. 자동 검사와 Chrome 25개, 두 리뷰를 확인했다. 실제 CDASH는 공동 일정에 남긴다. [회사 QA](../../qa/my-company.md#dev-08-local-qa) · [검토](reviews/DEV-08.md#dev-08-review) · [Git 전달 기준](tasks/DEV-08.md#dev-08-delivery) |
 | QA-01 11/26 재개 점검 | 실제 첫 9행을 Chrome 두 폭과 대조했다. HOME-02~06의 준비 조건과 실행 대응이 남아 기존 4통과·5차단을 보존한다. [홈 QA](../../qa/home.md#qa-01-20261126-home) · [검증·리뷰](reviews/QA-01.md#qa-01-20261126-review) · [Git 전달 기준](tasks/QA-01.md#qa-01-20261126-delivery) |
@@ -262,7 +263,7 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 | [POL-08 · 정정 이력 조회·선택 계약 확정](tasks/POL-08.md) · **정책/문서 PASS·전용 API 실계약/제품 구현은 DEV-13 재개 조건** | 정책 결정 | P2 | 완료 | D06, C02 | [DOC-001](tasks/DOC-001.md) |
 | [DEV-13 · 상세 정정 이력 팝업·선택 연결](tasks/DEV-13.md) · **사용자 전용 backend 계약 선행·요청 발송 보고, 계약/제품 미확보** | 개발 | P2 | 차단 | D06, C02 | [POL-08](tasks/POL-08.md) |
 | [POL-09 · 원문 본문·추가 일자 제공 범위 결정](tasks/POL-09.md) · **추가 제공/계약 선행 정책·문서 PASS, 실제 계약/제품은 후속** | 정책 결정 | P2 | 완료 | D10 | [DOC-001](tasks/DOC-001.md) |
-| [DEV-14 · 입찰공고 상세의 현장설명일·기준일·수집일 표시](tasks/DEV-14.md#dev-14-20261127-local-resume) · **기존 상세 계약으로 로컬 구현 가능·순서 대기·날짜 실표본은 공동 QA** | 개발 | P2 | 차단 | D10 | [POL-09](tasks/POL-09.md) |
+| [DEV-14 · 입찰공고 상세의 현장설명일·기준일·수집일 표시](tasks/DEV-14.md#dev-14-close) · **로컬 표시·회귀 검증 완료·날짜 실표본은 공동 QA** | 개발 | P2 | 완료 | D10 | [POL-09](tasks/POL-09.md) |
 | [POL-10 · 소속 신청 취소 계약·권한 결정](tasks/POL-10.md) · **정책/문서 PASS·Sonner 완료 기준 확정, 제품/실제 취소는 DEV-15 후속** | 정책 결정 | P2 | 완료 | M05 | [DOC-001](tasks/DOC-001.md) |
 | [DEV-15 · 소속 신청 취소 실행 연결](tasks/DEV-15.md) · **로컬 구현/검증·두 리뷰 PASS, 실제 MCANCEL12 차단 보존** | 개발 | P2 | 완료 | M05 | [POL-10](tasks/POL-10.md) |
 | [POL-11 · 회사 찾기/등록 재사용 동선 결정](tasks/POL-11.md) · **정책/문서·두 리뷰 PASS, Figma ‘통합 요청’ 유지·설명 추가 없음** | 정책 결정 | P2 | 완료 | M06 | [DOC-001](tasks/DOC-001.md) |
@@ -273,7 +274,7 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 | 작업 | 유형 | 순위 | 상태 | 원본 ID | 선행 작업 |
 | --- | --- | --- | --- | --- | --- |
 | [POL-12 · 회사 갱신·비교 적용·직접 수정 정책](tasks/POL-12.md) | 정책 결정 | P2 | 완료 | U01, U02, U03, F04 | [POL-06](tasks/POL-06.md) |
-| [DEV-17 · 연도별 최신 정보·갱신 안내](tasks/DEV-17.md) | 개발 | P2 | 대기 | U01 | [POL-12](tasks/POL-12.md) / [DEV-08](tasks/DEV-08.md) |
+| [DEV-17 · 연도별 최신 정보·갱신 안내](tasks/DEV-17.md#dev-17-20261204-handoff) | 개발 | P2 | 준비 | U01 | [POL-12](tasks/POL-12.md) / [DEV-08](tasks/DEV-08.md) |
 | [DEV-18 · 최신 회사정보 불러오기·차이 비교](tasks/DEV-18.md) | 개발 | P2 | 대기 | U02 | [POL-12](tasks/POL-12.md) / [DEV-17](tasks/DEV-17.md) |
 | [DEV-19 · 선택한 회사정보 적용·충돌 처리](tasks/DEV-19.md) | 개발 | P2 | 대기 | U02 | [DEV-18](tasks/DEV-18.md) |
 | [DEV-20 · 회사 정보 직접 편집·저장](tasks/DEV-20.md) | 개발 | P2 | 대기 | U03 | [POL-12](tasks/POL-12.md) / [DEV-08](tasks/DEV-08.md) |
@@ -903,3 +904,8 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 
 - 받은 소식과 미확인 수를 계정별 변경 신호로 갱신한다. 오프라인·포커스·토큰 수명, 펼친 범위, 기존 읽음과 삭제를 확인했다. 실행 중 서버의 구독 등록 시점, 인증 오류, 실제 NSIG 12건은 공동 QA에 남긴다. [완료 범위](tasks/DEV-07.md#dev-07-close) · [로컬 QA](../../qa/alarms.md#dev-07-local-qa) · [리뷰](reviews/DEV-07.md#dev-07-review)
 - P0의 실제 QA와 결과 취합, DEV-49 버전 출처의 조건을 확인했다. 완료된 POL-09와 11월 27일 승인된 날짜 표시 범위를 근거로 [DEV-14](tasks/DEV-14.md#dev-14-20261127-local-resume)를 한 건 선정했다. 기존 상태는 자체 Gate까지 유지한다. [선정 이유와 다음 첫 행동](tasks/DEV-07.md#dev-07-handoff)
+
+## 2026-12-04 KST · DEV-14 로컬 날짜 표시 검증과 DEV-17 인계
+
+- [DEV-14](tasks/DEV-14.md#dev-14-close)는 공개 상세의 현장설명일과 원천 설명회 여부, 기준일과 수집일을 연결했다. 두 시안의 날짜 위치와 정밀도, 제공 상태와 구버전 결측, 기존 원문 링크를 확인했다. 실제 날짜 표본과 실행 식별자는 공동 QA에 남긴다. [상세 QA](../../qa/bid-detail.md#dev-14-local-qa) · [검토](reviews/DEV-14.md#dev-14-review)
+- P0의 실제 QA와 취합은 공동 일정과 선행을 기다린다. P1의 대기는 미완료 선행이 있고 DEV-49는 버전 출처 결정이 남았다. 선행 POL-12·DEV-08이 완료된 P2 대기 중 표에서 처음인 [DEV-17](tasks/DEV-17.md#dev-17-20261204-handoff)을 선정했다. 자료·배너 조건의 자체 요구사항 확인은 다음 대화에서 진행한다. [선정 기준](workflow.md#next-task-selection)
