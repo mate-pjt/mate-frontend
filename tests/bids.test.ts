@@ -158,3 +158,91 @@ describe("공개 입찰 Repository", () => {
     expect(() => mapBidListResult({ items: [], page: -1 } as unknown as BidNoticeListDto)).toThrow();
   });
 });
+
+describe("공개 상세의 현장설명일·기준일·수집일", () => {
+  function readHttpDetail(bidDetail: unknown) {
+    const fetcher: typeof fetch = async (input) => new URL(String(input)).pathname.endsWith("/20001")
+      ? ok(bidDetail)
+      : new Response(null, { status: 404 });
+    return createHttpBidDetailRepository("https://synthetic.test", fetcher).getBidDetail(detailQuery("20001"));
+  }
+
+  it("세 원천 값을 독립적으로 읽고 KST 자정 경계와 표시 정밀도를 적용한다", async () => {
+    const detail = await readHttpDetail({
+      ...wire.bidDetail,
+      dataInfo: { noticeSourceVersionAt: "2030-05-30T23:59:40-04:00", noticeLastFetchedAt: "2030-06-01T16:21:40Z" },
+      header: { ...wire.bidDetail.header, noticeUrl: "https://notice.example.test/original" },
+      schedule: { ...wire.bidDetail.schedule, siteExplanationAt: "2030-05-31T15:10:45Z", siteExplanationAvailability: "PROVIDED" },
+      eligibility: { ...wire.bidDetail.eligibility, siteExplanationRequirement: { value: true, availability: "PROVIDED" }, isSiteExplanationRequired: false },
+    });
+
+    expect(detail?.bid.schedule.siteExplanation).toEqual({ availability: "provided", at: "2030.06.01 00:10" });
+    expect(detail?.bid.dataInfo).toEqual({ sourceVersionDate: "2030.05.31", lastFetchedAt: "2030.06.02 01:21" });
+    expect(detail?.bid.eligibility.siteExplanationOffered).toBe(true);
+    expect(detail?.bid.schedule.bidCloseAt).toBe("2030.06.03 09:00");
+    expect(detail?.bid.sourceUrl).toBe("https://notice.example.test/original");
+  });
+
+  it.each([
+    ["NOT_PROVIDED", "not-provided", true],
+    ["NOT_APPLICABLE", "not-applicable", false],
+    ["UNKNOWN", "unknown", null],
+  ])("일정 %s와 원천 여부를 서로 독립적으로 처리한다", async (siteExplanationAvailability, availability, offered) => {
+    const detail = await readHttpDetail({
+      ...wire.bidDetail,
+      schedule: { ...wire.bidDetail.schedule, siteExplanationAvailability, siteExplanationAt: null },
+      eligibility: {
+        ...wire.bidDetail.eligibility,
+        siteExplanationRequirement: { value: offered, availability: offered === null ? "UNKNOWN" : "PROVIDED" },
+        isSiteExplanationRequired: offered === false,
+      },
+    });
+
+    expect(detail?.bid.schedule.siteExplanation).toEqual({ availability });
+    expect(detail?.bid.eligibility.siteExplanationOffered).toBe(offered);
+  });
+
+  it("날짜만 들어온 값에 시각을 붙이지 않는다", async () => {
+    const detail = await readHttpDetail({
+      ...wire.bidDetail,
+      dataInfo: { noticeSourceVersionAt: "2032-02-28", noticeLastFetchedAt: "2032-02-29" },
+      schedule: { ...wire.bidDetail.schedule, siteExplanationAt: "2032-02-29", siteExplanationAvailability: "PROVIDED" },
+    });
+
+    expect(detail?.bid.schedule.siteExplanation).toEqual({ availability: "provided", at: "2032.02.29" });
+    expect(detail?.bid.dataInfo).toEqual({ sourceVersionDate: "2032.02.28", lastFetchedAt: "2032.02.29" });
+  });
+
+  it.each([null, "2030-02-30T10:00:00+09:00", "2030-06-01T10:00:00", "2030-06-01T24:00:00Z", 123])(
+    "보조 날짜 %s의 결측이나 형식 오류로 기존 상세 조회가 실패하지 않는다",
+    async (value) => {
+      const detail = await readHttpDetail({
+        ...wire.bidDetail,
+        dataInfo: { noticeSourceVersionAt: value, noticeLastFetchedAt: value },
+        schedule: { ...wire.bidDetail.schedule, siteExplanationAt: value, siteExplanationAvailability: "PROVIDED" },
+      });
+
+      expect(detail?.bid.schedule.siteExplanation).toEqual({ availability: "unknown" });
+      expect(detail?.bid.dataInfo).toEqual({ sourceVersionDate: null, lastFetchedAt: null });
+      expect(detail?.bid.schedule.publishedAt).not.toBeNull();
+    },
+  );
+
+  it("구버전 응답의 호환 boolean과 공고일을 신규 표시의 대체 값으로 사용하지 않는다", async () => {
+    const detail = await readHttpDetail(wire.bidDetail);
+
+    expect(detail?.bid.schedule.siteExplanation).toEqual({ availability: "unknown" });
+    expect(detail?.bid.eligibility.siteExplanationOffered).toBeNull();
+    expect(detail?.bid.dataInfo).toEqual({ sourceVersionDate: null, lastFetchedAt: null });
+  });
+
+  it("mock 상세에서 제공·미제공과 수집일 결측을 각각 표현한다", async () => {
+    const repo = createMockBidRepository(() => testNow);
+    const [construction, service] = await Promise.all([repo.getBidDetail(detailQuery("10001")), repo.getBidDetail(detailQuery("10002"))]);
+
+    expect(construction?.bid.schedule.siteExplanation).toEqual({ availability: "provided", at: "2030.05.30 22:00" });
+    expect(construction?.bid.dataInfo).toEqual({ sourceVersionDate: "2030.05.31", lastFetchedAt: "2030.05.31 11:00" });
+    expect(service?.bid.schedule.siteExplanation).toEqual({ availability: "not-provided" });
+    expect(service?.bid.dataInfo.lastFetchedAt).toBeNull();
+  });
+});

@@ -201,3 +201,51 @@ Figma MCP에서 위 두 프레임의 레이어 라벨을 확인했다. 현행 �
 - 기존 `GET /api/v1/bid-notices/{id}`의 `schedule.siteExplanationAt`·`siteExplanationAvailability`, `eligibility.siteExplanationRequirement`, `dataInfo.noticeSourceVersionAt`·`noticeLastFetchedAt`을 사용한다. `UNKNOWN`은 미확인으로 취급하며, 참석 의무와 날짜 제공 여부를 구분한다. 기준일은 기본 공고 원천의 변경일 우선·등록일 대체 값이고 수집일은 같은 원천의 마지막 수집 시각이다. 시각은 KST 표시와 결측 사례를 로컬에서 검증할 수 있다. [테스트 OpenAPI](https://api-test.mate-bid.com/v3/api-docs)
 - 11/26 공개 상세 140건에서 기준 시각을 확인했다. 현장설명은 모두 `UNKNOWN`이었고 수집 시각은 모두 결측이었다. 제공·미제공 시각과 실제 수집 시각, 실행 빌드 확인은 공동 QA에서 이어간다. [11/26 QA 기록](../../../qa/bid-detail.md#dev-14-20261126-date-qa)
 - 이 작업을 선정하면 상세 타입·mapper·화면과 두 시안을 대조해 날짜 표시와 결측 세부, 검증 범위를 자체 요구사항 Gate에서 정리한다. 구현과 새 제품 QA는 이번 문서 갱신에서 미실행이다.
+
+<a id="dev-14-brief"></a>
+
+## 2026-12-04 KST · Implementation Brief와 설계
+
+- DEV-14는 원본 D10에 연결된 P2 개발 Task다. 깨끗한 `main`과 `origin/main`의 `d09b20f3fd774bf13f0e596e3ffe9ecfd62dd906`에서 `feat/dev-14-bid-detail-dates`를 만들었다. POL-09의 결정 커밋과 DEV-14 문서 PR #140·#141, DEV-07 인계 PR #150은 모두 `main`에 반영됐다.
+- 사용자 결정은 2026-11-13의 [추가 정보 제공과 계약 선행](POL-09.md#pol-09-contract), 2026-11-26의 [공동 QA 분리](../README.md#frontend-first-20261126), 2026-11-27의 [날짜 3종 로컬 구현과 원문 링크 유지](#dev-14-20261127-local-resume)다. 2026-12-04 사용자는 이번 작업의 두 리뷰와 Git 전달, 해당 PR의 Chromatic 월간 한도 예외를 승인했다. 실제 업무 API 실행·변경, 원문 본문 API, 개발·운영 배포는 별도 범위다.
+- 로그인 전 공사 `2113:19107`과 인증 회사 로그인 후 공사 `2181:69353`에서 `현장설명일`은 기본정보에 있다. 데이터 수집안내의 `기준일`은 날짜만, `수집일`은 분까지 표시한다. 날짜 형식과 위치를 두 시안에 맞춘다. 현장설명 여부와 일정 결측 문구는 아래 공개 계약의 의미를 표현하는 UI 결정이며, 시안 전체의 차이에 대한 예외 승인은 없다. [로그인 전](https://www.figma.com/design/Eayi1SWD8Xq8tGBmlp5SV2/?node-id=2113-19107) · [인증 회사 로그인 후](https://www.figma.com/design/Eayi1SWD8Xq8tGBmlp5SV2/?node-id=2181-69353)
+- `bids/server.ts`에서 기존 공개 상세 Repository와 DTO를 사용한다. `schedule.siteExplanationAt`과 제공 상태, `eligibility.siteExplanationRequirement`는 서로 독립으로 읽는다. 원천 여부 `Y/N/미확인`은 `있음/없음/미확인`으로 표시한다. 호환 boolean과 일정은 참석 의무를 판정하지 않는다. 현장설명일의 상태는 `미확인/미제공/해당 없음`을 구분한다. 기본 공고의 기준일은 변경일 우선·등록일 대체이고 수집일은 같은 원문의 마지막 수집 시각이다. 둘의 결측에는 기존 상세의 대시를 쓴다. [개발 OpenAPI](https://api-test.mate-bid.com/v3/api-docs)
+- 낮은 위험의 표시 선택으로 오프셋이 있는 일시는 KST로 변환하고 현장설명·수집 시각은 분까지 표시한다. 입력이 날짜만 있으면 날짜 정밀도를 보존한다. 신규 시각의 누락·형식 오류는 해당 값에만 반영하고 날짜나 원천 여부를 추정하지 않는다. 상세의 기존 공개/분류/오류 동선과 원문 링크, 공동수급 협정 마감은 회귀 확인 범위다. 긴 원문 자격사항·지시사항 본문, 다른 Task와 의존성 추가는 범위 밖이다.
+- 순서는 `src/types/bid-detail.ts`와 `src/data/bids/detail-api-{types,mapper}.ts` 계약 연결, `src/data/bids/mock-repository.ts`와 상세 전용 `src/components/bids/bid-detail-content.tsx` 연결, `tests/bids.test.ts` 계약 회귀, 로컬 브라우저와 문서 검증, 두 리뷰, Git 전달이다. 기존 `SectionCard`·`InfoGrid`·`InfoItem`과 KST·원문 URL 처리 방식을 재사용한다.
+- 성공 기준은 제공·미제공·미확인·해당 없음, 날짜와 원천 여부의 독립성, KST 자정·두 정밀도·잘못된 형식·구버전 결측, 원문 링크와 상세 회귀다. Vitest의 mock/HTTP 대역, 기존 lint·세 데이터 공급원 빌드·Storybook, 격리 Next와 브라우저의 1440px/390px 상태, Markdown·WBS/기준선·diff 검사를 각각 확인한다. 실제 날짜 사례와 실행 버전은 공동 QA에 남긴다. 로컬 기능 Gate에 남은 질문은 없다.
+
+| 체크포인트 | 확인 결과 | 다음 행동 |
+| --- | --- | --- |
+| 착수 | 요구사항과 표시 계획을 확정했다. 테스트 Swagger, 백엔드 소유 mapper, 두 Figma 시안과 현행 상세 경로를 대조했다. | 상세 모델과 mapper에 연결하고 mock/HTTP 대역과 화면을 검증한다. |
+| 구현 | 상세 DTO·mapper·mock과 상세 화면을 연결했다. 정상 일시·결측·구버전과 원천 여부의 독립성을 검증하는 Repository 사례를 추가했다. | 프로젝트의 환경 파일을 제외한 격리 사본에서 Node 22.20.0의 자동 검사와 브라우저를 검증한다. |
+| 검증 | 격리 사본에 `pnpm install --frozen-lockfile`로 모듈 연결을 재구성했다. Figma를 다시 대조해 현장설명일을 개찰일시 바로 뒤로 옮긴 뒤 자동 검사와 화면을 다시 확인했다. | [로컬 QA](../../../qa/bid-detail.md#dev-14-local-qa)와 문서 갱신을 확인하고 두 리뷰를 수행한다. |
+
+### 계약의 현재 증거
+
+| 구분 | 2026-12-04 확인 범위 |
+| --- | --- |
+| 소유 소스 | 날짜 변경 `e942bb0`가 테스트용 `dev` `d0e9e791555f2e29fc6c519fa6bb7f1cede24bee`의 선행임을 확인했다. `main`은 `4b5f31de578c41e698dda9c99e66149b7292f031`이다. 현행 매퍼에서 원천 여부와 일정 상태의 계산을 각각 확인했다. [날짜 변경](https://github.com/mate-pjt/mate-backend/commit/e942bb0d5b022436054e5d3bf85434af339006d6) · [현행 mapper](https://github.com/mate-pjt/mate-backend/blob/d0e9e791555f2e29fc6c519fa6bb7f1cede24bee/mate-api/src/main/java/kr/co/mate/mate_api/application/service/bid/BidNoticeQueryResultMapper.kt#L251-L322) |
+| 테스트 배포 기록 | GitHub `test` 배포 `8230642626`은 `d0e9e79`에서 2026-12-03 KST에 성공했다. [배포 job](https://github.com/mate-pjt/mate-backend/actions/runs/46909635395/job/143582964810) |
+| 게시 OpenAPI | OpenAPI `3.1.0/v1` HTTP 200, SHA-256 `5055a424db5741982cffd8f4cfc95a8de0e3623ca9ebf414d04b99c28ad911d6`이 위 `dev` 사용자 명세와 일치한다. 세 nullable 일시와 원천 여부·일정 상태 계약을 확인했다. [테스트 OpenAPI](https://api-test.mate-bid.com/v3/api-docs) |
+| 실행 식별자와 실제 업무 응답 | 실행 중 백엔드 process SHA·이미지와 실제 날짜 응답은 이번 로컬 범위에서 확인하지 않았다. 11월 26일 공개 GET 140건의 관찰은 공동 QA의 기존 증거다. [기존 실응답 기록](../../../qa/bid-detail.md#dev-14-20261126-date-qa) |
+
+<a id="dev-14-close"></a>
+
+### 로컬 범위 완료 근거와 남은 통합 조건
+
+- [x] 기존 공개 GET과 mock에 날짜 표시를 연결했다. 현장설명일과 수집일은 분까지, 기준일은 날짜까지 KST로 표시한다. 일정의 제공·미제공·미확인·해당 없음과 원천 설명회 여부가 독립이며 구버전의 호환값으로 참석 의무를 표시하지 않는다.
+- [x] Vitest 1,394건, lint, API·mock·hybrid 빌드, Storybook, Chrome에서 두 폭과 두 로그인 상태의 합성 QA, 문서 검사 및 `git diff --check`를 확인했다. [상세 QA와 캡처](../../../qa/bid-detail.md#dev-14-local-qa)
+- [x] 데이터 접근 가이드, 계획, WBS, 연결표, 작업 기록과 QA를 갱신했다. 읽기 전용 verifier와 ai-review에서 Blocker·Major·Minor가 없었다. [검토 기록](../reviews/DEV-14.md#dev-14-review)
+- 공동 QA에는 개발 서버의 실행 식별자, 현장설명일 제공·미제공·미확인 및 원천 여부, 기준·수집 시각과 분류·차수의 독립 기대값이 남았다. 이번 실제 업무 API 통합은 미실행이며 기존 QA-03의 실제 1통과·8차단을 보존한다. 긴 원문 본문은 날짜 승인 범위에서 제외했고 기존 나라장터 링크를 유지했다. [다음 실제 QA의 조건](../../../qa/bid-detail.md#dev-14-local-qa)
+
+<a id="dev-14-delivery"></a>
+
+### Git 전달 승인과 확인 위치
+
+2026-12-04 사용자 승인으로 기능·테스트·문서를 분리 커밋하고 브랜치를 push한다. PR에서 최종 head의 원격 CI·리뷰·병합 조건을 확인하고, 정상 merge commit으로 커밋 이력을 보존하며 로컬 `main`을 fast-forward로 동기화한다. 이 PR의 Chromatic 월간 한도 초과만 승인된 예외다. 최종 head, 리뷰 재확인과 병합 결과는 [작업 브랜치의 PR](https://github.com/mate-pjt/mate-frontend/pulls?q=is%3Apr+head%3Afeat%2Fdev-14-bid-detail-dates)에서 확인한다.
+
+<a id="dev-14-handoff"></a>
+
+### 다음 작업 인계
+
+[DEV-17](DEV-17.md#dev-17-20261204-handoff)은 완료된 POL-12·DEV-08을 직접 선행으로 둔 P2 대기 항목 중 표에서 처음이다. 첫 행동은 U01 시안과 POL-12 D3, 현재 나의 회사 조회와 최신 백엔드 계약을 대조해 연도·자료 기준일·최신성·미발표/실패와 배너 노출 조건의 근거를 확인하는 것이다. 이 대화에서는 DEV-17을 선정해 인계했다. [WBS](../README.md)
