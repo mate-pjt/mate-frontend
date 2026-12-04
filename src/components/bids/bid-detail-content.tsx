@@ -21,6 +21,7 @@ const numberFormatter = new Intl.NumberFormat("ko-KR");
 const decimalFormatter = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 20 });
 const bidTypeLabels = { construction: "공사", service: "용역", goods: "물품" } as const;
 const statusLabels = { NORMAL: "", MODIFIED: "정정 공고", CANCELLED: "취소 공고", REBID: "재입찰" } as const;
+const missingSiteExplanationLabels = { unknown: "미확인", "not-provided": "미제공", "not-applicable": "해당 없음" } as const;
 const resultLabels: Record<string, string> = {
   NOT_PUBLISHED: "발표 전", OPENED: "개찰 완료", AWARD_PENDING: "낙찰자 결정 중",
   AWARDED: "낙찰 완료", UNSUCCESSFUL: "유찰", REBID: "재입찰",
@@ -34,6 +35,11 @@ type BidDetailContentProps = {
 
 export function BidDetailContent({ data, itemPage, participantsPage }: BidDetailContentProps) {
   const { bid } = data;
+  const { siteExplanation } = bid.schedule;
+  const siteExplanationDate = siteExplanation.availability === "provided"
+    ? siteExplanation.at
+    : missingSiteExplanationLabels[siteExplanation.availability];
+  const siteExplanationOffered = bid.eligibility.siteExplanationOffered;
   const selectedResult = data.results.status === "ready"
     ? data.results.data.find((item) => item.id === data.selectedResultId) ?? null
     : null;
@@ -111,6 +117,7 @@ export function BidDetailContent({ data, itemPage, participantsPage }: BidDetail
                 <InfoItem label="입찰마감" value={bid.schedule.bidCloseAt} />
                 <InfoItem label="참가자격 등록마감" value={bid.schedule.qualificationDeadlineAt} />
                 <InfoItem label="개찰일시" value={bid.schedule.openAt} />
+                <InfoItem label="현장설명일" value={siteExplanationDate} />
                 <InfoItem label="입찰개시" value={bid.schedule.bidBeginAt} />
               </InfoGrid>
               <div className="mt-5 rounded-md bg-grayscale-50 px-4 py-3 text-grayscale-700 type-body-7">
@@ -145,7 +152,7 @@ export function BidDetailContent({ data, itemPage, participantsPage }: BidDetail
                 <InfoItem label="공동수급" value={bid.jointSupply.method} />
                 <InfoItem label="공동수급 협정 마감" value={bid.jointSupply.deadlineAt} />
                 <InfoItem label="PQ 심사" value={bid.eligibility.pqRequired ? "필요" : "해당 없음"} />
-                <InfoItem label="현장설명" value={bid.eligibility.siteExplanationRequired ? "필요" : "해당 없음"} />
+                <InfoItem label="현장설명 여부" value={siteExplanationOffered === null ? "미확인" : siteExplanationOffered ? "있음" : "없음"} />
                 <InfoItem label="내역입찰" value={bid.eligibility.detailedBid ? "해당" : "해당 없음"} />
                 <InfoItem label="실적경쟁" value={booleanLabel(bid.eligibility.performanceCompetition)} />
                 <InfoItem label="상호시장진출" value={booleanLabel(bid.eligibility.mutualMarketEntry)} />
@@ -200,8 +207,12 @@ export function BidDetailContent({ data, itemPage, participantsPage }: BidDetail
             </SectionCard>
 
             <SectionCard title="데이터 수집안내">
-              <p className="text-grayscale-600 type-body-7">공고 정보는 나라장터에서 제공한 자료를 기준으로 표시합니다. 제공되지 않았거나 수집 중인 항목은 정보 없음 또는 확인 중으로 표시됩니다.</p>
-              {bid.referenceNumber ? <p className="mt-3 text-grayscale-700 type-body-7">참조번호 {bid.referenceNumber}</p> : null}
+              <InfoGrid>
+                <InfoItem label="기준일" value={bid.dataInfo.sourceVersionDate} />
+                <InfoItem label="수집일" value={bid.dataInfo.lastFetchedAt} />
+                {bid.referenceNumber ? <InfoItem label="참조번호" value={bid.referenceNumber} /> : null}
+              </InfoGrid>
+              <p className="mt-3 text-grayscale-600 type-body-7">기준일은 나라장터 기본 공고의 변경일이며, 변경일이 없으면 등록일을 표시합니다. 수집일은 같은 원문의 마지막 수집 시각입니다.</p>
               {bid.sourceUrl ? <a className="mt-3 inline-block font-semibold text-primary-400 type-body-7 hover:underline" href={bid.sourceUrl} rel="noopener noreferrer" target="_blank">나라장터 원문 보기 ↗</a> : null}
             </SectionCard>
           </div>

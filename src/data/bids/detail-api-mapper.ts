@@ -6,6 +6,7 @@ import type {
   BidResult,
   RelatedBid,
 } from "@/types/bid-detail";
+import { isCalendarDate } from "@/features/bid-notice-filters/date-filter";
 
 import type {
   BidNoticeAttachmentListDto,
@@ -42,6 +43,7 @@ export function mapBidDetail(data: BidNoticeDetailDto): BidDetail {
 
   const regionState = mapRestrictionState(data.eligibility.participationRegionStatus);
   const industryState = mapRestrictionState(data.eligibility.licenseLimitStatus);
+  const siteExplanationRequirement = data.eligibility.siteExplanationRequirement;
 
   return {
     id: String(data.id),
@@ -72,6 +74,11 @@ export function mapBidDetail(data: BidNoticeDetailDto): BidDetail {
       bidBeginAt: formatKst(data.schedule.bidBeginAt),
       bidCloseAt: formatKst(data.schedule.bidCloseAt),
       openAt: formatKst(data.schedule.openAt),
+      siteExplanation: mapSiteExplanation(data.schedule),
+    },
+    dataInfo: {
+      sourceVersionDate: formatSupplementalDate(data.dataInfo?.noticeSourceVersionAt, false),
+      lastFetchedAt: formatSupplementalDate(data.dataInfo?.noticeLastFetchedAt),
     },
     procedure: {
       bidMethod: clean(data.procedure.bidMethod),
@@ -94,7 +101,7 @@ export function mapBidDetail(data: BidNoticeDetailDto): BidDetail {
       industryState,
       regions: regionState === "known" ? data.eligibility.participationRegions.map((item) => item.name) : [],
       regionState,
-      siteExplanationRequired: data.eligibility.isSiteExplanationRequired,
+      siteExplanationOffered: typeof siteExplanationRequirement?.value === "boolean" ? metadataValue(siteExplanationRequirement) : null,
       pqRequired: data.eligibility.isPqRequired,
       detailedBid: data.eligibility.isDetailedBid,
       performanceCompetition: metadataValue(data.eligibility.performanceCompetition),
@@ -218,6 +225,21 @@ function mapRestrictionState(status: BidNoticeDetailDto["eligibility"]["licenseL
   return "pending";
 }
 
+function mapSiteExplanation(schedule: BidNoticeDetailDto["schedule"]): BidDetail["schedule"]["siteExplanation"] {
+  switch (schedule.siteExplanationAvailability) {
+    case "PROVIDED": {
+      const at = formatSupplementalDate(schedule.siteExplanationAt);
+      return at === null ? { availability: "unknown" } : { availability: "provided", at };
+    }
+    case "NOT_PROVIDED":
+      return { availability: "not-provided" };
+    case "NOT_APPLICABLE":
+      return { availability: "not-applicable" };
+    default:
+      return { availability: "unknown" };
+  }
+}
+
 function metadataValue(value: { value: boolean | null; availability: string }): boolean | null {
   return value.availability === "PROVIDED" ? value.value : null;
 }
@@ -252,6 +274,22 @@ function formatKst(value: string | null | undefined, includeTime = true): string
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) throw new Error("입찰공고 날짜 응답 형식이 올바르지 않습니다.");
+  return formatKstDate(date, includeTime);
+}
+
+function formatSupplementalDate(value: string | null | undefined, includeTime = true): string | null {
+  if (typeof value !== "string") return null;
+
+  const calendarDay = value.slice(0, 10);
+  if (!isCalendarDate(calendarDay)) return null;
+  if (value === calendarDay) return calendarDay.replaceAll("-", ".");
+  if (!/^T(?:[01]\d|2[0-3]):\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/.test(value.slice(10))) return null;
+
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : formatKstDate(date, includeTime);
+}
+
+function formatKstDate(date: Date, includeTime: boolean): string {
   const parts = Object.fromEntries(kstDate.formatToParts(date).map((part) => [part.type, part.value]));
   const datePart = `${parts.year}.${parts.month}.${parts.day}`;
   return includeTime ? `${datePart} ${parts.hour}:${parts.minute}` : datePart;

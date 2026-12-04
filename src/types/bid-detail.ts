@@ -25,6 +25,13 @@ export type BidDetail = {
     readonly bidBeginAt: string | null;
     readonly bidCloseAt: string | null;
     readonly openAt: string | null;
+    readonly siteExplanation:
+      | { readonly availability: "provided"; readonly at: string }
+      | { readonly availability: "unknown" | "not-provided" | "not-applicable" };
+  };
+  readonly dataInfo: {
+    readonly sourceVersionDate: string | null;
+    readonly lastFetchedAt: string | null;
   };
   readonly procedure: {
     readonly bidMethod: string | null;
@@ -47,7 +54,7 @@ export type BidDetail = {
     readonly industryState: "known" | "unrestricted" | "pending" | "failed";
     readonly regions: readonly string[];
     readonly regionState: "known" | "unrestricted" | "pending" | "failed";
-    readonly siteExplanationRequired: boolean;
+    readonly siteExplanationOffered: boolean | null;
     readonly pqRequired: boolean;
     readonly detailedBid: boolean;
     readonly performanceCompetition: boolean | null;

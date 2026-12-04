@@ -34,6 +34,10 @@ export function createMockBidEntries(now: number): readonly MockBidEntry[] {
     const close = now + (closed ? -2 - index % 3 : index % 4 === 0 ? 1 : 8) * 86400_000;
     const begin = now + (index % 4 === 1 ? 1 : -(index + 1)) * 86400_000;
     const published = now - (index + 2) * 86400_000;
+    const sourceVersion = now - (index + 1) * 86400_000;
+    const siteExplanation = index === 0
+      ? { availability: "provided", at: iso(published + 12 * 3600_000) } as const
+      : { availability: index === 1 ? "not-provided" : "unknown" } as const;
     const city = mockCities[index % mockCities.length];
     const districts = mockRegions.filter(region => region.parentCode === city.code);
     const region = index % 3 === 2 ? districts[Math.floor(index / 2) % districts.length] : city;
@@ -53,10 +57,14 @@ export function createMockBidEntries(now: number): readonly MockBidEntry[] {
       id, classificationNo: item.classificationNo ?? null, classifications: kind === "construction" ? [] : ["1", "2", "10"], noticeNumber: item.noticeNumber, title: item.title, referenceNumber: null,
       bidType: kind === "purchase" ? "goods" : kind, status: index === 15 ? "CANCELLED" : "NORMAL", changedAt: null, changeReason: null, sourceUrl: null,
       amount: { basePrice: amount, estimatedPrice: item.estimatedPrice, budget: amount, projectAmount: item.estimatedPrice === null || vatAmount === null ? null : item.estimatedPrice + vatAmount, lowerBoundRate: 87.745, priceDecisionMethod: "복수예가", pureConstructionCost: null },
-      schedule: { publishedAt: iso(published), qualificationDeadlineAt: iso(close - 86400_000), bidBeginAt: iso(begin), bidCloseAt: iso(close), openAt: iso(close + 3600_000) },
+      schedule: { publishedAt: iso(published), qualificationDeadlineAt: iso(close - 86400_000), bidBeginAt: iso(begin), bidCloseAt: iso(close), openAt: iso(close + 3600_000), siteExplanation },
+      dataInfo: {
+        sourceVersionDate: kind === "purchase" ? null : kst(sourceVersion),
+        lastFetchedAt: kind === "construction" ? kst(sourceVersion + 3600_000, true) : null,
+      },
       procedure: { bidMethod: "전자입찰", contractMethod: contract, awardMethod: "적격심사", internationalBid: false, rebidAllowed: true },
       agencies: { noticeName: item.noticeAgencyName, demandName: item.demandAgencyName, orderingRegionName: city.label, noticeOfficerName: null, noticeOfficerPhone: null, noticeOfficerEmail: null, demandOfficerEmail: null },
-      eligibility: { industries: [industry.label], industryState: "known", regions: regionState === "known" ? [region.label] : [], regionState, siteExplanationRequired: false, pqRequired: false, detailedBid: false, performanceCompetition: null, mutualMarketEntry: null },
+      eligibility: { industries: [industry.label], industryState: "known", regions: regionState === "known" ? [region.label] : [], regionState, siteExplanationOffered: index < 2 ? index === 0 : null, pqRequired: false, detailedBid: false, performanceCompetition: null, mutualMarketEntry: null },
       jointSupply: { method: index % 2 === 0 || (closed && index % 3 !== 2) ? "공동이행" : null, receiptMethod: null, deadlineAt: null },
     };
     return {
@@ -166,7 +174,21 @@ export function createMockBidRepository(now: () => number = Date.now, scenario =
       const participants: BidParticipant[] = Array.from({ length: 25 }, (_, i) => ({ rank: String(i + 1), companyName: `가상 참여회사 ${i + 1}`, bidAt: bid.schedule.bidCloseAt === null ? null : kst(Date.parse(bid.schedule.bidCloseAt), true), bidRate: (8812 + i) / 100, bidAmount: entry.item.baseAmount === null ? null : Math.round(entry.item.baseAmount * (.8812 + i * .0001)), remark: null }));
       const goods = Array.from({ length: 15 }, (_, i) => ({ key: String(i + 1), name: `가상 장비 ${i + 1}`, specification: null, quantity: 10, unit: "개", unitPrice: 100_000, deliveryDeadline: null, deliveryPlace: bid.agencies.orderingRegionName }));
       const displayDate = (value: string | null) => value ? kst(Date.parse(value), true) : null;
-      const displayBid = { ...bid, schedule: Object.fromEntries(Object.entries(bid.schedule).map(([key, value]) => [key, displayDate(value)])) as BidDetail["schedule"] };
+      const schedule = bid.schedule;
+      const siteExplanation = schedule.siteExplanation;
+      const displayBid: BidDetail = {
+        ...bid,
+        schedule: {
+          publishedAt: displayDate(schedule.publishedAt),
+          qualificationDeadlineAt: displayDate(schedule.qualificationDeadlineAt),
+          bidBeginAt: displayDate(schedule.bidBeginAt),
+          bidCloseAt: displayDate(schedule.bidCloseAt),
+          openAt: displayDate(schedule.openAt),
+          siteExplanation: siteExplanation.availability === "provided"
+            ? { ...siteExplanation, at: kst(Date.parse(siteExplanation.at), true) }
+            : siteExplanation,
+        },
+      };
       return { bid: displayBid, attachments: section("attachments", [{ id: `${query.id}-attachment`, name: "가상 공고 첨부.txt", previewable: false, previewUrl: null, downloadUrl: "/mock/bid-attachment.txt" }]),
         related,
         results: resultSection.status === "ready" ? { status: "ready", data: resultSection.data.map(item => ({ ...item, openedAt: displayDate(item.openedAt), plannedOpenAt: displayDate(item.plannedOpenAt) })) } : resultSection, selectedResultId: selected?.id ?? null,

@@ -15,6 +15,10 @@ type BooleanMetadataDto = {
 
 export type BidNoticeDetailDto = {
   readonly id: number;
+  readonly dataInfo?: {
+    readonly noticeSourceVersionAt?: string | null;
+    readonly noticeLastFetchedAt?: string | null;
+  } | null;
   readonly classificationContext: {
     readonly scope: "NOTICE" | "CLASSIFICATION";
     readonly selectedBidClsfcNo: string | null;
@@ -60,6 +64,10 @@ export type BidNoticeDetailDto = {
     readonly isLocalRestricted: boolean;
     readonly isIndustryRestricted: boolean;
     readonly isSiteExplanationRequired: boolean;
+    readonly siteExplanationRequirement?: {
+      readonly value: boolean | null;
+      readonly availability: "PROVIDED" | "UNKNOWN";
+    } | null;
     readonly isPqRequired: boolean;
     readonly performanceCompetition: BooleanMetadataDto;
     readonly mutualMarketEntry: BooleanMetadataDto;
@@ -83,6 +91,8 @@ export type BidNoticeDetailDto = {
     readonly bidBeginAt: string | null;
     readonly bidCloseAt: string | null;
     readonly openAt: string | null;
+    readonly siteExplanationAt?: string | null;
+    readonly siteExplanationAvailability?: "PROVIDED" | "NOT_PROVIDED" | "NOT_APPLICABLE" | "UNKNOWN";
   };
   readonly originalNotice: { readonly available: boolean; readonly noticeUrl: string | null };
 };
