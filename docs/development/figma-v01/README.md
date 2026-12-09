@@ -4,10 +4,11 @@
 
 | 확인할 것 | 현재 값 |
 | --- | --- |
-| 갱신일 | 2026-12-04 KST |
+| 갱신일 | 2026-12-09 KST |
 | 현재 작업 | — |
-| 다음 작업 | [DEV-35 · 받은 통합 요청의 단계별 검토](tasks/DEV-35.md) |
-| 다음 첫 행동 | 받은 회사 통합 사건의 상세·팀원 검토·회사 정보 요약과 결정 계약을 POL-16 D2의 두 단계, 유효 권한·버전, MERGE-05~08 검증 조건과 대조해 자체 Brief를 만든다. [DEV-35 인계](tasks/DEV-20.md#dev-20-dev-35-handoff) |
+| 다음 작업 | [POL-03 · 등록 공고 전체 목록·일괄 해제 계약 확정](tasks/POL-03.md) |
+| 다음 첫 행동 | POL-03의 A01·A02를 게시된 전체·분류별 목록 및 선택·전체 해제 계약과 대조한다. [선정 근거](tasks/DEV-35.md#dev-35-handoff) |
+| DEV-35 검증 근거 | 팀원·회사 정보 단계, 별도 대표자 승인, 실패 뒤 재조회를 연결했다. MERGE-05~08의 실제 4차단은 공동 QA에서 이어간다. [로컬 QA](../../qa/company-merge.md#dev-35-local-qa) · [리뷰](reviews/DEV-35.md#dev-35-review) · [Git 전달](tasks/DEV-35.md#dev-35-delivery) |
 | DEV-20 확인 근거 | 시공능력평가액·인증의 단건 쓰기 계약을 확인했다. 사용자 결정에 따라 회사 정보 일괄 저장 계약을 기다린다. 계약 확보 뒤 로컬 검증과 Git 전달을 먼저 진행하고 실제 QA는 공동 일정에서 확인한다. [사용자 결정과 재개 조건](tasks/DEV-20.md#dev-20-readiness-20261204) · [회사 QA](../../qa/my-company.md#dev-20-readiness-qa) · [검토](reviews/DEV-20.md#dev-20-readiness-review) |
 | 프론트 작업 순서 | [프론트 우선 작업과 실제 통합 QA 일정](#frontend-first-20261126) |
 | 백엔드 확인 기준 | [Plane `mate-pjt`](https://app.plane.so/mate-pjt/projects/35b602a8-3664-40f5-8c83-91ce49fe7c7b/issues/) · [테스트 Swagger](https://api-test.mate-bid.com/swagger-ui/index.html) |
@@ -307,7 +308,7 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 | --- | --- | --- | --- | --- | --- |
 | [POL-16 · 회사 간 통합·부분 승인·충돌 정책](tasks/POL-16.md#pol-16-contract) · **정책·문서 범위** | 정책 결정 | P2 | 완료 | G01, G02, G03 | [POL-12](tasks/POL-12.md) / [POL-14](tasks/POL-14.md) |
 | [DEV-34 · 회사 간 통합 요청 발송·상태](tasks/DEV-34.md#dev-34-close) · **로컬 통과·실제 4사례 차단** | 개발 | P2 | 완료 | G01 | [POL-16](tasks/POL-16.md) / [DEV-28](tasks/DEV-28.md) |
-| [DEV-35 · 받은 통합 요청의 단계별 검토](tasks/DEV-35.md) | 개발 | P2 | 준비 | G02 | [DEV-34](tasks/DEV-34.md) / [DEV-08](tasks/DEV-08.md) |
+| [DEV-35 · 받은 통합 요청의 단계별 검토](tasks/DEV-35.md#dev-35-verification) · **로컬 검증 완료·실제 4차단** | 개발 | P2 | 완료 | G02 | [DEV-34](tasks/DEV-34.md) / [DEV-08](tasks/DEV-08.md) |
 | [DEV-36 · 통합 전체/일부 승인·완료](tasks/DEV-36.md) | 개발 | P2 | 대기 | G03 | [DEV-35](tasks/DEV-35.md) |
 | [DEV-37 · 통합 요청 거절·상태 갱신](tasks/DEV-37.md#dev-37-pol-16-handoff) · **인증 회사의 실제 거절 사유 조회 계약 필요** | 개발 | P2 | 차단 | G03 | [DEV-35](tasks/DEV-35.md) |
 
@@ -920,3 +921,8 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 
 - 사용자는 회사 정보 일괄 저장 계약을 확보한 뒤 DEV-20의 구현을 재개하며, 계약 확보 뒤에는 로컬 검증과 Git 전달을 먼저 하기로 했다. 이번에는 단건 계약과 시안의 저장 경계를 확인했다. 제품 구현과 CUPD 실제 QA는 미실행이다. [사용자 결정·계약·재개 조건](tasks/DEV-20.md#dev-20-readiness-20261204) · [QA](../../qa/my-company.md#dev-20-readiness-qa) · [리뷰](reviews/DEV-20.md#dev-20-readiness-review)
 - DEV-21은 회사 이미지 관리 계약을 기다린다. DEV-34·DEV-08 선행이 완료된 DEV-35를 다음으로 선정했다. 받은 통합 요청의 팀원과 회사 정보 검토를 POL-16 D2와 대조하는 자체 요구사항 확인은 다음 대화에서 한다. [선정 이유와 첫 행동](tasks/DEV-20.md#dev-20-dev-35-handoff)
+
+## 2026-12-09 KST · DEV-35 검토 구현과 POL-03 인계
+
+- [DEV-35](tasks/DEV-35.md#dev-35-verification)에서 팀원 결정을 저장한 뒤 회사 정보 요약과 일괄 선택을 검토하고, 해당 후보의 별도 대표자 승인을 확인할 수 있다. 로컬 목업·HTTP 대역과 자동 검증·두 리뷰를 통과했다. 공유 개발 서버의 MERGE-05~08은 실행 식별자와 승인된 합성 사건을 기다린다. [QA](../../qa/company-merge.md#dev-35-local-qa)
+- P0의 공동 QA와 취합 조건이 남았다. 다음 작업은 P1의 [POL-03](tasks/POL-03.md)이다. 전체·분류별 등록 공고의 목록 및 선택·전체 일괄 해제 계약이 게시됐다. 이 계약을 기준으로 A01·A02의 정책 Gate를 열기 위한 첫 행동만 인계한다. [다음 첫 행동](tasks/DEV-35.md#dev-35-handoff)
