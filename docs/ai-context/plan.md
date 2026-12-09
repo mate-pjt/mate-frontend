@@ -94,7 +94,7 @@ Figma `메이트 v0.1` 대조 이후의 **현재/다음 작업과 상태는 [기
 
 ### Next
 
-- TODO: `/my`의 ‘알림 설정 공고’ 목록은 백엔드 담당자가 전체 분류를 서버에서 정렬·페이지 조회할 수 있는 계약(`GET /api/v1/me/bid-notice-alerts`의 `ALL` 또는 동등한 별도 API)을 제공한 뒤 구현한다. 2026-09-28 GitHub `mate-backend` `main`(`a12b76b`)과 테스트 Swagger에는 필수 `category=GENERAL|CORRECTED|CLOSED|RESULT_COMPLETED`만 있으며 `GENERAL`은 전체가 아니다. `counts.total`은 건수만 제공한다. 완료 소식을 받으면 GitHub 최신 소스·Swagger를 다시 확인하고 `docs/qa/my-bid-notice-alerts.md`에 따라 구현·브라우저 통합 검증한다. 개발자 결정에 따라 그전까지 이 기능은 대기한다.
+- 2026-09-28 기록: 당시 `mate-backend` `main`(`a12b76b`)과 테스트 Swagger에는 필수 `category=GENERAL|CORRECTED|CLOSED|RESULT_COMPLETED`만 있어 ‘알림 설정 공고’의 서버 전체 조회 계약을 기다렸다. [2026-12-10 POL-03](../development/figma-v01/tasks/POL-03.md#pol-03-contract)에서 분류 생략 전체 조회와 선택/전체 해제 계약, [후속 QA 조건](../qa/my-bid-notice-alerts.md#pol-03-qa)을 정리했다. 현재 작업 순서와 상태는 [WBS](../development/figma-v01/README.md)를 따른다.
 - TODO: 읽지 않은/읽은 테스트 알림과 21건 이상의 목록이 준비되면 `/alarms`의 목록·읽음·미확인 점·더 보기의 실제 API 브라우저 통합 테스트를 마친다.
 - TODO: 테스트 서버 Mailpit의 제한된 열람 방법이 준비되면 대체 알림 수신 이메일의 확인·재전송·주소 PATCH 및 새로고침 유지까지 브라우저에서 검증한다. 외부 수신함 배송은 공유 dev 환경의 범위가 아니다.
 - TODO: 맞춤 공고 이메일 설정의 실제 백엔드 4xx/5xx 응답 시나리오는 안전한 오류 재현 조건이 준비되면 `docs/qa/notification-settings.md`의 NSET-07에 따라 검증한다.
