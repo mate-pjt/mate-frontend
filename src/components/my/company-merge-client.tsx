@@ -1,22 +1,24 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 import { Button, ButtonLink } from "@/components/ui/button";
 import { showToast } from "@/components/ui/toast";
 import type { CompanyMergeAction } from "@/data/company/contracts";
 import { ApiError } from "@/data/shared/errors";
 import { useAuthSession } from "@/features/auth/session";
-import { CompanyMergeUnconfirmed, companyMergeReference, loadCompanyMerge, submitCurrentCompanyMerge } from "@/features/company/company-merge";
+import { CompanyMergeUnconfirmed, companyMergeReference, loadCompanyMerge, loadCompanyMergeReviewOptions, submitCurrentCompanyMerge } from "@/features/company/company-merge";
 import type { CompanyMergeReference, CompanyMergeView } from "@/features/company/company-merge";
 import { CompanyMergeCaseView } from "./company-merge-case";
 import { CompanyMergeDialog, type MergeDialogIntent } from "./company-merge-dialog";
+import { CompanyMergeReviewView } from "./company-merge-review";
 import { MySideMenu } from "./my-side-menu";
 
 const path = "/my/company-merge";
 const receipts: Record<CompanyMergeAction["kind"], string> = {
   request: "검토 신청을 보냈어요!", propose: "최초 통합 제안을 보냈어요!", accept: "통합 제안을 수락했어요!", decline: "통합 제안을 거절했어요.",
+  members: "팀원 검토 결정을 저장했어요.", settings: "회사 정보 검토 결정을 저장했어요.", "representative-approval": "대표자 승인을 저장했어요.",
 };
 const errors = {
   login: "다시 로그인하고 통합 요청을 확인해 주세요.",
@@ -181,6 +183,14 @@ function AuthenticatedMerge() {
     }
   }, [screen]);
 
+  const reviewOptions = useCallback((signal: AbortSignal) => {
+    if (screen.status !== "ready" || screen.view.status !== "case") return Promise.reject(new DOMException("aborted", "AbortError"));
+    const epoch = getSessionEpoch();
+    const account = getAccountKey();
+    return loadCompanyMergeReviewOptions({ getAccessToken, getAccountKey, refresh }, signal,
+      () => account !== null && account === getAccountKey() && epoch === getSessionEpoch(), screen.view);
+  }, [screen, getSessionEpoch, getAccountKey, getAccessToken, refresh]);
+
   async function submit(action: CompanyMergeAction) {
     if (active.current || screen.status !== "ready" || screen.view.status !== "case") return;
     const controller = new AbortController();
@@ -230,7 +240,10 @@ function AuthenticatedMerge() {
       </>}
     </MergeMessage>}
     {screen.status === "ready" && (screen.view.status === "case"
-      ? <CompanyMergeCaseView key={`${screen.view.value.caseId}:${screen.view.value.revision}`} snapshot={screen.view} onOpen={setDialog} onReload={readAgain} />
+      ? screen.view.value.review ? <Suspense fallback={<MergeMessage title="통합 검토 화면을 열고 있어요." />}>
+        <CompanyMergeReviewView key={`${screen.view.value.caseId}:${screen.view.value.revision}`} snapshot={screen.view} review={screen.view.value.review}
+          pending={pending} loadOptions={reviewOptions} onReload={readAgain} onSubmit={action => void submit(action)} />
+      </Suspense> : <CompanyMergeCaseView key={`${screen.view.value.caseId}:${screen.view.value.revision}`} snapshot={screen.view} onOpen={setDialog} onReload={readAgain} />
       : <NoCurrentCase status={screen.view.status} onEligibility={() => setDialog({ kind: "eligibility" })} onReload={readAgain} />)}
     {dialog && <CompanyMergeDialog intent={dialog} pending={pending} close={() => setDialog(null)} submit={action => void submit(action)} />}
   </Shell>;
