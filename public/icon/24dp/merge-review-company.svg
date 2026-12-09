@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Mask group">
+<mask id="mask0_0_687" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20">
+<rect id="Rectangle 149" width="20" height="20" fill="#7C7F83"/>
+</mask>
+<g mask="url(#mask0_0_687)">
+<rect id="Rectangle 34624747" x="2" y="2" width="16" height="13" fill="#ADB5BD"/>
+<rect id="Rectangle 34624748" x="4" y="14" width="13" height="6" fill="#868E96"/>
+<path id="Subtract" d="M17 0C18.6569 0 20 1.34315 20 3V17C20 18.6569 18.6569 20 17 20H12V17C12 16.4477 11.5523 16 11 16H9C8.44772 16 8 16.4477 8 17V20H3C1.34315 20 6.44266e-08 18.6569 0 17V3C0 1.34315 1.34315 6.44255e-08 3 0H17ZM3 10V13H5V10H3ZM9 10V13H11V10H9ZM15 10V13H17V10H15ZM3 4V7H5V4H3ZM9 4V7H11V4H9ZM15 4V7H17V4H15Z" fill-rule="evenodd" clip-rule="evenodd" fill="#DEE2E6"/>
+</g>
+</g>
+</svg>

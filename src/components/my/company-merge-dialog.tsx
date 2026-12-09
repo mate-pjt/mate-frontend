@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { normalizeCompanyMergeAction, type CompanyMergeAction } from "@/data/company/contracts";
+import { normalizeCompanyMergeAction, type CompanyMergeAction, type CompanyMergeReviewAction } from "@/data/company/contracts";
 import { errorMessage } from "@/data/shared/errors";
 
-export type MergeDialogIntent = Exclude<CompanyMergeAction, { kind: "decline" }> | { kind: "decline" } | { kind: "eligibility" };
+export type MergeDialogIntent = Exclude<CompanyMergeAction, CompanyMergeReviewAction | { kind: "decline" }> | { kind: "decline" } | { kind: "eligibility" };
 
 const copy = {
   request: { title: "검토를 신청할까요?", description: "인증 회사에 검토 신청을 보내요. 검토는 접수 후 시작돼요.", submit: "검토 신청 보내기" },

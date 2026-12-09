@@ -1,7 +1,7 @@
 import { ApiError } from "../shared/errors";
 import type { HttpClient } from "../shared/http";
-import type { CompanyMergeCase, CompanyMergeRepository, CompanyMergeStatus } from "./company-merge-contracts";
-import { isMergeId, normalizeCompanyMergeAction, requireMergeIds } from "./company-merge-input";
+import type { CompanyMergeCase, CompanyMergeMember, CompanyMergeRepository, CompanyMergeReview, CompanyMergeReviewAction, CompanyMergeStatus } from "./company-merge-contracts";
+import { isCompanyMergeReviewAction, isMergeId, normalizeCompanyMergeAction, requireMergeIds } from "./company-merge-input";
 import { timestamp } from "./team-api";
 
 function invalid(): never {
@@ -61,6 +61,64 @@ function readOpening(value: unknown): CompanyMergeCase["reviewOpening"] {
   return { openedAt: time(opening.openedAt), origin };
 }
 
+function count(value: unknown): number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) invalid();
+  return value;
+}
+
+function readMember(raw: unknown): CompanyMergeMember {
+  const row = object(raw);
+  const { sourceMembershipId, sourcePositionId, sourcePositionName, displayName } = row;
+  if (!isMergeId(sourceMembershipId) || !isMergeId(sourcePositionId) || typeof sourcePositionName !== "string"
+    || !sourcePositionName.trim() || typeof displayName !== "string") invalid();
+  const decision = parseEnum(row.decision, ["PENDING", "APPROVED", "REJECTED"]);
+  const sourcePositionType = parseEnum(row.sourcePositionType, ["CUSTOM", "REPRESENTATIVE"]);
+  const { targetRepresentative, targetPositionId, targetPositionName, permissionPreset, extraPermissions } = row;
+  if (!Array.isArray(extraPermissions) || extraPermissions.some(code => typeof code !== "string" || !/^[A-Z][A-Z0-9_]*$/.test(code))
+    || new Set(extraPermissions).size !== extraPermissions.length) invalid();
+  const member = { membershipId: sourceMembershipId, sourcePositionId, sourcePositionName, sourcePositionType, displayName, decision };
+  if (targetRepresentative == null && targetPositionId == null && targetPositionName == null && permissionPreset == null && !extraPermissions.length) {
+    if (decision === "APPROVED") invalid();
+    return { ...member, draft: null };
+  }
+  const preset = parseEnum(permissionPreset, ["VIEWER", "AGENT", "ADMIN"]);
+  const name = optionalText(targetPositionName, 30);
+  const id = targetPositionId ?? null;
+  if (decision === "REJECTED" || typeof targetRepresentative !== "boolean" || (id !== null && !isMergeId(id)) || (name !== null && !name.trim())) invalid();
+  if (targetRepresentative ? id !== null || name !== null || preset !== "ADMIN" || extraPermissions.length > 0
+    : (id === null) === (name === null)) invalid();
+  return { ...member, draft: { representative: targetRepresentative, targetPositionId: id, targetPositionName: name,
+    permissionPreset: preset, extraPermissionCodes: [...extraPermissions] } };
+}
+
+function readReview(value: Record<string, unknown>, actions: Record<string, unknown>, inPlace: boolean): CompanyMergeReview {
+  if (!Array.isArray(value.members)) invalid();
+  const members = value.members.map(readMember);
+  if (new Set(members.map(row => row.membershipId)).size !== members.length) invalid();
+  const summary = inPlace || value.manualSettings == null ? null : object(value.manualSettings);
+  if (summary && typeof summary.hasBidNoticePreference !== "boolean") invalid();
+  const settings = summary && typeof summary.hasBidNoticePreference === "boolean" ? {
+    userConfirmedIndustryCount: count(summary.userConfirmedIndustryCount),
+    manualCapabilityCount: count(summary.manualCapabilityCount),
+    manualCertificationCount: count(summary.manualCertificationCount),
+    hasBidNoticePreference: summary.hasBidNoticePreference,
+  } : null;
+  const settingsDecision = parseEnum(value.manualSettingsDecision, ["PENDING", "TRANSFER", "SKIP", "NOT_APPLICABLE"]);
+  if (inPlace !== (settingsDecision === "NOT_APPLICABLE")) invalid();
+  return {
+    members, settings, settingsDecision,
+    representativeApproval: parseEnum(actions.representativeApprovalState, ["NOT_REQUIRED", "REQUIRED", "APPROVED"]),
+    capabilities: {
+      canReview: capability(actions.canReview) === true,
+      canEditPosition: capability(actions.canEditPosition) === true,
+      canManagePermissions: capability(actions.canManagePermissions) === true,
+      canAssignRepresentative: capability(actions.canAssignRepresentative) === true,
+      canDecideManualSettings: !inPlace && capability(actions.canDecideManualSettings) === true,
+      canApproveRepresentatives: capability(actions.canApproveRepresentatives) === true,
+    },
+  };
+}
+
 export function mapCompanyMergeCase(raw: unknown, companyId: number, caseId?: number): CompanyMergeCase {
   const value = object(raw);
   const { sourceCompanyId, verifiedCompanyId, sourceCompanyName, verifiedCompanyName, revision, reviewRequested } = value;
@@ -77,15 +135,33 @@ export function mapCompanyMergeCase(raw: unknown, companyId: number, caseId?: nu
   const proposal = readProposal(value.proposal);
   const proposalResponse = readProposalResponse(value.proposalResponse);
   const finalizedAt = value.finalizedAt == null ? null : time(value.finalizedAt);
+  const reviewOpening = readOpening(value.reviewOpening);
   if ((proposalResponse && !proposal) || (status === "FINALIZED" && !finalizedAt)) invalid();
+  // The source response uses null for reviewer capabilities, including for in-place cases.
+  const review = companyId === verifiedCompanyId && status === "REVIEW_PENDING" && reviewOpening && capability(actions.canReview) !== null
+    ? readReview(value, actions, type === "IN_PLACE_MEMBER_REVIEW") : null;
   return {
     caseId: value.caseId, type, status, revision, reviewRequested,
     source: { id: sourceCompanyId, name: sourceCompanyName }, verified: { id: verifiedCompanyId, name: verifiedCompanyName },
     requestMessage: optionalText(value.requestMessage, 1000), proposal, proposalResponse,
     decisionDueAt: value.decisionDueAt == null ? null : time(value.decisionDueAt), finalizedAt,
-    reviewOpening: readOpening(value.reviewOpening),
+    reviewOpening,
     rejectionOrigin: value.rejectionOrigin == null ? null : parseEnum(value.rejectionOrigin, ["SOURCE_PROPOSAL_DECLINED", "TARGET_REVIEW_REJECTED"]),
     actions: { canRequest: capability(actions.canRequest), canPropose: capability(actions.canPropose), canRespondToProposal: capability(actions.canRespondToProposal) },
+    ...(review ? { review } : {}),
+  };
+}
+
+function reviewRequest(action: CompanyMergeReviewAction, expectedRevision: number) {
+  if (action.kind === "settings") return { path: "manual-settings/decision", body: { expectedRevision, decision: action.decision } };
+  if (action.kind === "representative-approval") return { path: "representative-approval", body: { expectedRevision } };
+  const { selection, decision, draft } = action;
+  const body = { expectedRevision, decision, draft };
+  if (selection.kind === "single") return { path: `members/${selection.membershipId}/decision`, body };
+  return {
+    path: "members/decision",
+    body: selection.kind === "position" ? { ...body, sourcePositionId: selection.sourcePositionId }
+      : { ...body, sourceMembershipIds: selection.membershipIds },
   };
 }
 
@@ -105,6 +181,12 @@ export function createCompanyMergeApi(http: HttpClient): CompanyMergeRepository 
       requireMergeIds(companyId, caseId, expectedRevision);
       const action = normalizeCompanyMergeAction(raw);
       const base = `${path(companyId)}/${caseId}`;
+      if (isCompanyMergeReviewAction(action)) {
+        const request = reviewRequest(action, expectedRevision);
+        return mapCompanyMergeCase(await http.authorized(access, `${base}/${request.path}`, {
+          method: "POST", body: request.body, signal, retryUnauthorized: false,
+        }), companyId, caseId);
+      }
       if (action.kind === "request" || action.kind === "propose") {
         return mapCompanyMergeCase(await http.authorized(access, `${base}/${action.kind === "request" ? "request" : "proposals"}`, {
           method: "POST", body: { expectedRevision, message: action.message }, signal, retryUnauthorized: false,

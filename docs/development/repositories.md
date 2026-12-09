@@ -93,7 +93,7 @@ pnpm dev
 | --- | --- |
 | auth | default, slow, signup, expired, invalid-flow |
 | bids | default, slow, empty, error, partial-error, attachments-error, related-error, results-error, purchases-error, participants-error |
-| company | default, slow, connected, profile-empty, profile-capability-error, profile-certification-error, pending, rejected, canceled, approved-stale, denied, invite-mismatch, invite-expired, processing-failed, conflict, evidence-empty, error, documents, documents-empty, documents-denied, documents-version-error, team-agent, team-viewer, team-extra, team-read-only, team-empty, team-denied, team-pending, team-last-admin, team-no-representative, team-requests, team-requests-empty, team-reviewer, team-invitation-mail-failed, merge, merge-proposal, merge-in-place |
+| company | default, slow, connected, profile-empty, profile-capability-error, profile-certification-error, pending, rejected, canceled, approved-stale, denied, invite-mismatch, invite-expired, processing-failed, conflict, evidence-empty, error, documents, documents-empty, documents-denied, documents-version-error, team-agent, team-viewer, team-extra, team-read-only, team-empty, team-denied, team-pending, team-last-admin, team-no-representative, team-requests, team-requests-empty, team-reviewer, team-invitation-mail-failed, merge, merge-proposal, merge-in-place, merge-review |
 | notifications | default, slow, empty, error |
 | bidAlerts | default, slow, error |
 | personalFilters | default, slow, conflict, error |
@@ -229,3 +229,11 @@ MATE_MOCK_SCENARIOS='{"company":"merge"}' pnpm dev
 - `merge`의 가상 계정 1은 미인증 원본에서 검토를 신청하고 계정 2는 인증 회사에서 최초 제안을 보낸다. 두 계정은 같은 사업자번호 설정의 회사 쌍을 사용하며 별도의 사건과 상태를 갖는다. 같은 계정의 새로고침은 상태를 복원한다.
 - `merge-proposal`로 시작하면 원본 계정에서 미리 준비된 최초 제안에 응답한다. `merge-in-place`는 가상 계정 1의 기존 회사 인증 검토이며 회사 간 명령을 열지 않는다. `connected`는 연결된 회사에 현재 사건이 없는 경우다.
 - 공급원·시나리오 변경은 dev 재시작이나 재빌드가 필요하다. 기한 경계는 테스트의 고정 Clock으로 재현한다. 가상 신청과 제안은 실제 API, 메일, 회사·소속 이전을 실행하지 않는다. [검증과 실제 QA 재개 조건](../qa/company-merge.md#dev-34-local-qa)
+
+<a id="dev-35-merge-review-mock"></a>
+
+## 14. 받은 통합 요청 검토 · DEV-35
+
+- `MATE_MOCK_SCENARIOS='{"company":"merge-review"}'`로 전체 목업을 실행하고 `/my/company-merge`에서 가상 계정 2로 로그인한다. 기존 팀원 표, 대표자 명시 설정, 선택 팀원·원본 직급 그룹, 회사 정보의 0건·공고 선호 미설정과 일괄 결정을 확인할 수 있다.
+- 가상 계정 1은 원본이며 검토 상세가 없다. 가상 계정 2는 기존 대표자다. 회사 정보나 팀원 결정이 바뀌면 최신 대표자 승인이 필요하다. `merge-in-place`에는 같은 회사의 팀원 검토가 있지만 회사 정보 결정은 해당 없음이다.
+- 모의 명령은 같은 탭·계정의 사건에 검토 결정만 저장한다. 현재 화면, 뒤로가기와 새로고침을 비교할 수 있다. [DEV-35 검증과 실제 통합 재개 조건](../qa/company-merge.md#dev-35-local-qa)
