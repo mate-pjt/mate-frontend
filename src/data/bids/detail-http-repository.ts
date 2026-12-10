@@ -5,6 +5,7 @@ import type { BidDetailRepository } from "./contracts";
 import {
   mapAttachments,
   mapBidDetail,
+  mapBidNoticeCardDetails,
   mapParticipantPage,
   mapPurchases,
   mapRelated,
@@ -20,17 +21,15 @@ import type {
 } from "./detail-api-types";
 import type { BidParticipant, DetailSection } from "@/types/bid-detail";
 
+const publishedResultStatuses = new Set(["OPENED", "AWARD_PENDING", "AWARDED", "UNSUCCESSFUL", "REBID"]);
+
 export function createHttpBidDetailRepository(apiBaseUrl: string, fetcher: typeof fetch = (...args) => fetch(...args)): BidDetailRepository {
 
   const repository: BidDetailRepository = {
     async getBidDetail(query) {
-      if (!validId(query.id)) return null;
-
       const base = `/api/v1/bid-notices/${query.id}`;
-      const selection = query.classificationNo ? `?${new URLSearchParams({ bidClsfcNo: query.classificationNo })}` : "";
-      const detailDto = await getData<BidNoticeDetailDto>(`${base}${selection}`, true);
+      const detailDto = await getDetailDto(query.id, query.classificationNo);
       if (!detailDto) return null;
-      if (String(detailDto.id) !== query.id) throw new Error("입찰공고 상세 ID가 일치하지 않습니다.");
 
       const bid = mapBidDetail(detailDto);
       const selectedClass = bid.classificationNo ? `bidClsfcNo=${encodeURIComponent(bid.classificationNo)}` : "";
@@ -80,7 +79,26 @@ export function createHttpBidDetailRepository(apiBaseUrl: string, fetcher: typeo
 
       return { bid, attachments, related, results, purchases, selectedResultId: selectedResult?.id ?? null, participants, podium };
     },
+    async getBidNoticeCardDetails(id, includeResult) {
+      const detail = await getDetailDto(id);
+      if (!detail) return null;
+
+      const card = mapBidNoticeCardDetails(detail);
+      if (!includeResult) return card;
+
+      const results = await getData<BidNoticeResultsDto>(`/api/v1/bid-notices/${id}/bid-results`);
+      assertSectionId(results, id);
+      return { ...card, resultAvailable: mapResults(results).some(result => publishedResultStatuses.has(result.status)) };
+    },
   };
+
+  async function getDetailDto(id: string, classificationNo: string | null = null) {
+    if (!validId(id)) return null;
+    const selection = classificationNo ? `?${new URLSearchParams({ bidClsfcNo: classificationNo })}` : "";
+    const detail = await getData<BidNoticeDetailDto>(`/api/v1/bid-notices/${id}${selection}`, true);
+    if (detail && String(detail.id) !== id) throw new Error("입찰공고 상세 ID가 일치하지 않습니다.");
+    return detail;
+  }
 
   function getData<T>(path: string): Promise<T>;
   function getData<T>(path: string, allowNotFound: true): Promise<T | null>;
@@ -90,6 +108,7 @@ export function createHttpBidDetailRepository(apiBaseUrl: string, fetcher: typeo
       response = await fetcher(`${apiBaseUrl}${path}`, {
         headers: { Accept: "application/json" },
         cache: "no-store",
+        credentials: "omit",
       });
     } catch {
       throw new Error("입찰공고 서버에 연결하지 못했습니다.");

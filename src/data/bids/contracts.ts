@@ -1,6 +1,6 @@
 import type { BidKind } from "@/types/bid";
 import type { BidListItem } from "@/types/bid-list";
-import type { BidDetailPageData } from "@/types/bid-detail";
+import type { BidDetail, BidDetailPageData } from "@/types/bid-detail";
 import type { PersonalFilterValues } from "@/features/bid-notice-filters/model";
 
 export type BidView = "all" | "closing" | "result" | "recommended";
@@ -72,6 +72,17 @@ export type BidDetailQuery = {
   readonly participantsPage: number;
 };
 
+export type BidNoticeCardDetails = Pick<BidDetail, "id" | "noticeNumber" | "title" | "bidType" | "status"> & {
+  readonly agency: string | null;
+  readonly contractMethod: string | null;
+  readonly estimatedPrice: number | null;
+  readonly bidBeginAt: string | null;
+  readonly bidCloseAt: string | null;
+  readonly openAt: string | null;
+  readonly resultAvailable?: boolean;
+};
+
 export interface BidDetailRepository {
   getBidDetail(query: BidDetailQuery): Promise<BidDetailPageData | null>;
+  getBidNoticeCardDetails(id: string, includeResult: boolean): Promise<BidNoticeCardDetails | null>;
 }
