@@ -32,7 +32,7 @@ src/data/
        {api-types,api-mapper,detail-api-types,detail-api-mapper}.ts
   company/{contracts,api-types,api-mapper,http-repository,mock-repository,client}.ts
   notifications/{contracts,http-repository,mock-repository,stomp,client}.ts
-  bid-alerts/{contracts,list-contract,list-api-mapper,http-repository,mock-repository,client}.ts
+  bid-alerts/{contracts,list-contract,list-api-mapper,release-contract,http-repository,mock-repository,client}.ts
   personal-filters/{contracts,http-repository,mock-repository,client}.ts
   notification-settings/{contracts,http-repository,mock-repository,client}.ts
   qna/{contracts,content,static-repository,server}.ts
@@ -48,7 +48,7 @@ src/data/
 | `bids` | 홈, 목록/metadata, 상세/첨부/관련/개찰/물품/참여업체 | `bids/server.ts` |
 | `company` | 회사·업종 검색, 소속 신청/초대, 사업자번호, 증명서, 등록, 나의 회사, 회사 간 통합 사건 | `company/client.ts` |
 | `notifications` | 받은 알림 목록, 미확인 건수, 읽음, 선택·전체 수동 삭제, 변경 신호 | `notifications/client.ts` |
-| `bidAlerts` | 공고별 알림 조회·설정·해제, 본인의 등록 공고 전체·분류별 목록 | `bid-alerts/client.ts` |
+| `bidAlerts` | 공고별 알림 조회·설정·해제, 본인의 등록 공고 전체·분류별 목록과 선택·전체 해제 | `bid-alerts/client.ts` |
 | `personalFilters` | 개인 필터 조회/저장/초기화 | `personal-filters/client.ts` |
 | `notificationSettings` | 수신 주소, 이메일 인증/재전송/확인, 맞춤 이메일 ON/OFF | `notification-settings/client.ts` |
 
@@ -215,6 +215,7 @@ src/data/
 
 - 등록 공고의 전체 탭은 `GET /api/v1/me/bid-notice-alerts`에서 category를 생략한다. 보호 Repository는 서버 순서, 페이지와 `counts`를 사용한다. 마감 분류에는 취소를 포함하며, 실제 항목은 내부 공고 ID로 상세에 연결한다. 카드의 유형·기관·계약방법·추정가격은 현 페이지 범위만 `bids` 서버 Repository로 읽는다. 공개 요청은 토큰과 쿠키를 보내지 않으며 보조 조회가 실패해도 보호 목록과 건수는 표시한다. [POL-03 A01](../development/figma-v01/tasks/POL-03.md#pol-03-contract) · [DEV-04 검증](../qa/my-bid-notice-alerts.md#dev-04-local-qa)
 - 등록 목록 mock은 기존 계정별 단건 상태와 같은 탭 저장소를 읽는다. 활성 ID의 현재 공개 상태는 선택된 `bids` 공급원에서 확인해 분류·집계한다. 공개 응답은 메모리에서만 조합한다. 페이지가 바뀌거나 계정 유효 범위가 끝나면 늦은 응답을 폐기한다. 실제 통합은 공동 QA의 실행 식별자와 합성 계정을 확보한 뒤 확인한다. [실제 QA 조건](../qa/my-bid-notice-alerts.md#pol-03-qa)
+- `releaseBidAlerts`는 등록 공고 해제를 위해 인증된 `POST /api/v1/me/bid-notice-alert-releases`를 한 번 보낸다. `SELECTED`는 양의 안전 정수 ID 1~1,000개를 중복 제거해 보내고 `ALL`은 범위만 보낸다. 쓰기의 자동 401 재시도를 끈다. 응답의 `releasedCount`와 `counts`를 검증하고 같은 계정·분류의 목록을 읽어 페이지를 맞춘다. 처리 여부가 불명확할 때도 조회부터 한다. mock은 기존 탭 등록 상태를 쓰며 공개 건수를 계산하는 동안 다른 등록이 바뀌면 겹친 쓰기를 거절한다. [POL-03 A02](../development/figma-v01/tasks/POL-03.md#pol-03-contract) · [DEV-05 로컬 검증](../qa/my-bid-notice-alerts.md#dev-05-local-qa)
 
 - Repository 전환 당시 맞춤공고 목록, 받은 알림 편집·삭제, import-company, 회사 시공능력·인증 직접 수정은 준비 중이었다. 금액 직접 범위는 아래 DEV-11 기록, 받은 알림은 DEV-43, 계정 필터를 사용하는 맞춤 목록은 DEV-03의 연결과 검증을 따른다. [DEV-03 QA](../qa/bid-list.md#dev-03-local-qa)
 - 받은 알림 읽음은 성공 응답 뒤에만 반영한다. 구독 해제는 받은 알림 삭제와 다르다. 7일 보존·카카오톡/SMS는 미확정/미구현 정책을 유지한다. actionPath의 2026-11-05 사용자 승인 [POL-04 v1](../development/figma-v01/tasks/POL-04.md#pol-04-decisions)은 당시 공고 상세(선택 bidClsfcNo)·`/my/company`를 허용했고, 현재는 위 DEV-28 D2의 정확한 양수 안전정수 동의 상세 경로도 허용한다. 위험/미지원 경로는 목록 유지·안내, 읽음 성공 뒤 이동/실패 시 목록 유지, 이미 읽음은 PATCH 없이 이동한다. 경계 및 이동 직전 allowlist를 적용하고 최종401/로그아웃·계정 교체/해제 뒤 사용자 행동을 자동 재생하지 않는다. hybrid에서도 목적지 ID 치환·자동 fallback·새 공급원 제약은 없다. 로컬 구현/대역/브라우저와 미실행 실제 통합의 증거는 [DEV-06](../development/figma-v01/tasks/DEV-06.md), [ANAV QA](../qa/alarms.md#dev-06-local-qa)를 구분해 확인한다.
