@@ -73,3 +73,9 @@
 - 추가 완료/재개 기준: 이미지 식별자/조회·업로드 세션/완료·교체/삭제, 정확 byte 한도·실제 형식/MIME·픽셀/URL 보안, leaf·회사/계정·expectedVersion/충돌·실패/잔존/기존 파일 정리·원복 계약을 먼저 확보한다. 필드명/endpoint·5MB의 임의 byte 해석을 확정하지 않는다.
 - 기존 가입 문서 업로드·서명 정보나 프론트 임시 이미지 URL을 로고 저장 API로 재사용하지 않는다. 확보 후 opaque handle/HTTP 내부 전송·계정별 격리/미확정 처리 원칙과 실제 파일/경쟁/복구·모바일 [CUPD-15/17/18](../../../qa/my-company.md#pol-12-update-qa)을 자체 Gate에서 설계한다.
 - POL-12 정책/Git 전달은 DEV-08 선행/실제 자료·사용·변경·복구 승인이나 로컬 선행 예외가 아니다. 제품 구현/파일 업로드 미실행·기존 차단을 유지한다. 현재 상태는 WBS에서만 확인한다.
+
+<a id="dev-21-readiness-20261209"></a>
+
+## 2026-12-09 KST · 프로필 사진 업로드·교체 계약 확인
+
+업로드 세션, 저장소 PUT, 교체 확정과 회사 조회의 `profilePhotoUrl`을 확인했다. POL-12·DEV-08을 바탕으로 편집 권한, JPG/PNG·5MB 경계, 실패 시 기존 사진 표시, 서명 만료·재조회·CORS를 자체 요구사항 Gate에서 확인한다. PR 화면 증거는 저장소 대역을 사용했다. [PR #182](https://github.com/mate-pjt/mate-backend/pull/182) · [백엔드 재점검](../audits/2026-12-09-backend-readiness.md#backend-20261209-reopen)

@@ -127,3 +127,9 @@
 
 - P0의 실제 통합 QA·결과 취합과 P1의 상위 후보는 기존 선행을 기다린다. DEV-18·19는 DEV-17의 완료를 기다린다. [WBS](../README.md)에서 POL-12와 DEV-08의 완료를 확인했고, 다음 P2 후보 중 POL-12 D2가 현행 계약으로 지원되는 범위부터 검토하도록 정한 [DEV-20](DEV-20.md#dev-20-pol-12-handoff)을 선정했다.
 - 다음 대화의 첫 행동은 지원 중인 시공능력평가액 생성·수정과 기업 인증 3종 직접 수정의 입력·정확 금액·편집 권한·오류 계약 및 실제 QA 조건을 DEV-20 자체 Gate에서 확인하는 것이다. 다른 직접 편집 항목의 계약 선행과 DEV-08의 실제 QA 조건도 확인한다. 이번 작업은 DEV-20의 선정과 인계까지다.
+
+<a id="dev-17-readiness-20261209"></a>
+
+## 2026-12-09 KST · 회사 자료 상태 API 재확인
+
+`profile-data-statuses`는 평가액·인증·공사실적 단위의 상태를 제공한다. `NO_DATA_THIS_YEAR`는 올해 자료가 저장돼 있지 않은 상태다. 연도 전환 배너의 조건인 원천 발표 여부와 최신 자료 식별·저장본 비교는 MATEP-288에서 확인해야 한다. [MATEP-288](https://app.plane.so/mate-pjt/browse/MATEP-288/) · [PR #169](https://github.com/mate-pjt/mate-backend/pull/169) · [백엔드 재점검](../audits/2026-12-09-backend-readiness.md#backend-20261209-remaining)
