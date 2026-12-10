@@ -72,3 +72,9 @@
 - [사용자 D3](POL-16.md#pol-16-brief)는 인증 회사가 사건 전체를 거절한 때 원본 회사의 거절 화면에 실제 사유를 표시하는 계약을 먼저 확보하기로 결정했다. 팀원별 결정과 원본의 제안 `DECLINE`, 인증 회사의 사건 거절은 별개다. 사건 거절 입력은 존재하며 읽기 DTO에는 인증 회사가 입력한 사유가 없다. `proposalResponse.reason`에는 원본의 제안 거절 사유만 담긴다.
 - DEV-35 선행과 함께 백엔드의 허용 역할, 사건·거절 주체·실제 사유·기한, 결측/구형 사건, 타사 접근과 권한 회수 시 응답 기준을 확보한다. 현재는 2026-11-20 고정 소스 및 개발 Swagger에서 이 읽기 계약을 확인할 수 없으며 API 형태와 일정은 미정이다. [현행 응답 근거](POL-16.md#pol-16-investigation)
 - 재개 첫 행동은 소유 API의 고정 소스·게시 Swagger, 실행 대응과 승인된 합성 사건의 권한별 실제 응답을 다시 확인하는 것이다. 사유 조회를 먼저 확보한 뒤 [G03 거절 frame과 MERGE-13~16](../../../qa/company-merge.md#pol-16-merge-qa)을 사용해 명시 거절·양측 상태·기한과 이의제기 안내를 검증한다. 운영 심사·복구 실행은 별도 승인 범위다.
+
+<a id="dev-37-readiness-20261209"></a>
+
+## 2026-12-09 KST · 원본 회사의 거절 사유 조회 확인
+
+`TARGET_REVIEW_REJECTED`의 사유를 읽는 `rejectionReason`이 사건 조회에 추가됐다. DEV-35 이후 원본/인증 회사의 조회 권한, 결측과 권한 회수, 사유·기한 표시를 [MERGE-13~16](../../../qa/company-merge.md#pol-16-merge-qa)과 대조한다. [PR #161](https://github.com/mate-pjt/mate-backend/pull/161) · [백엔드 재점검](../audits/2026-12-09-backend-readiness.md#backend-20261209-remaining)
