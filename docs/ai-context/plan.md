@@ -411,6 +411,10 @@ DEV-08 범위의 나의 회사 조회를 연결했다. 회사 정보 조회 권�
 
 기존 공개 상세에 현장설명일, 기본 공고의 기준일과 수집일을 연결했다. 두 시안의 위치와 날짜 정밀도를 따르고, 원천 여부와 일정의 결측은 독립으로 읽는다. 개발 서버 실행 식별자와 날짜 제공·미제공·수집 실표본은 공동 QA에서 확인한다. [구현 Brief](../development/figma-v01/tasks/DEV-14.md#dev-14-brief) · [로컬 QA](../qa/bid-detail.md#dev-14-local-qa) · [현재 상태와 다음 작업](../development/figma-v01/README.md)
 
+## 2026-12-09 KST · 백엔드 반영 후 재개 후보
+
+등록 공고 목록·일괄 해제, 전용 정정 이력, 프로필 사진, 공개 소식 목록의 계약을 재확인했다. 당시 작업 순서 제안과 남은 정책·검증 조건은 [재개 점검](../development/figma-v01/audits/2026-12-09-backend-readiness.md)에, 현재·다음 작업은 [WBS](../development/figma-v01/README.md)에 기록한다. 실제 인증·변경·복구 사례는 기존 공동 QA 일정에서 확인한다.
+
 ## 2026-12-09 KST · DEV-35 받은 통합 요청 검토
 
 받은 통합 사건에서 팀원 단건·묶음 결정, 회사 정보의 네 가지 요약·일괄 결정과 최신 대표자 승인을 연결했다. 자동 검사와 실제 Next 목업·HTTP 대역 결과를 남겼으며, 실제 MERGE-05~08은 공동 QA의 합성 사건·역할별 권한·실행 식별자와 범위를 기다린다. [Brief](../development/figma-v01/tasks/DEV-35.md#dev-35-brief) · [로컬 QA](../qa/company-merge.md#dev-35-local-qa) · [현재 상태와 다음 작업](../development/figma-v01/README.md)

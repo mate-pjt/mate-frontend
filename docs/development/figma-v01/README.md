@@ -4,7 +4,7 @@
 
 | 확인할 것 | 현재 값 |
 | --- | --- |
-| 갱신일 | 2026-12-10 KST |
+| 갱신일 | 2026-12-11 KST |
 | 현재 작업 | — |
 | 다음 작업 | [DEV-13 · 상세 정정 이력 팝업·선택 연결](tasks/DEV-13.md#dev-13-pol-08-handoff) |
 | 다음 첫 행동 | 공개 정정 차수의 출처와 현재·이전 차수 응답을 POL-08과 HIST-01~12에 대조해 자체 Brief를 만든다. [DEV-13 인계](tasks/DEV-05.md#dev-05-handoff) |
@@ -12,8 +12,9 @@
 | DEV-04 검증 근거 | 마이페이지에서 전체·분류별 목록과 페이지를 조회하고 상세 변경 뒤 재조회한다. 실제 MBAL-01~03은 공동 QA에 있다. [로컬 QA](../../qa/my-bid-notice-alerts.md#dev-04-local-qa) · [검토](reviews/DEV-04.md#dev-04-review) · [Git 전달](tasks/DEV-04.md#dev-04-delivery) |
 | POL-03 검증 근거 | 전체/분류 조회와 선택/전체 해제 계약을 문서로 확정했다. 실제 인증 조회·해제와 복구는 공동 QA에서 확인한다. [정책](tasks/POL-03.md#pol-03-contract) · [QA](../../qa/my-bid-notice-alerts.md#pol-03-qa) · [검토](reviews/POL-03.md#pol-03-review) |
 | DEV-35 검증 근거 | 팀원·회사 정보 단계, 별도 대표자 승인, 실패 뒤 재조회를 연결했다. MERGE-05~08의 실제 4차단은 공동 QA에서 이어간다. [로컬 QA](../../qa/company-merge.md#dev-35-local-qa) · [리뷰](reviews/DEV-35.md#dev-35-review) · [Git 전달](tasks/DEV-35.md#dev-35-delivery) |
-| DEV-20 확인 근거 | 시공능력평가액·인증의 단건 쓰기 계약을 확인했다. 사용자 결정에 따라 회사 정보 일괄 저장 계약을 기다린다. 계약 확보 뒤 로컬 검증과 Git 전달을 먼저 진행하고 실제 QA는 공동 일정에서 확인한다. [사용자 결정과 재개 조건](tasks/DEV-20.md#dev-20-readiness-20261204) · [회사 QA](../../qa/my-company.md#dev-20-readiness-qa) · [검토](reviews/DEV-20.md#dev-20-readiness-review) |
+| DEV-20 확인 근거 | 12월 9일 회사 기본정보 PUT 게시를 확인했다. 시공능력평가액·인증 쓰기는 단건이다. 사용자 결정에 따라 회사 정보 일괄 저장 계약을 기다린다. 계약 확보 뒤 로컬 검증과 Git 전달을 먼저 진행하고 실제 QA는 공동 일정에서 확인한다. [12/09 재확인](tasks/DEV-20.md#dev-20-readiness-20261209) · [사용자 결정과 재개 조건](tasks/DEV-20.md#dev-20-readiness-20261204) · [회사 QA](../../qa/my-company.md#dev-20-readiness-qa) · [검토](reviews/DEV-20.md#dev-20-readiness-review) |
 | 프론트 작업 순서 | [프론트 우선 작업과 실제 통합 QA 일정](#frontend-first-20261126) |
+| 12/09 백엔드 재점검 | 알림 공고 계약, 전용 정정 차수, 프로필 사진, 공개 소식 목록과 작업별 남은 조건을 조사했다. 이후 반영은 각 작업 기록과 현재 WBS에서 확인한다. [당시 근거와 재선정 제안](audits/2026-12-09-backend-readiness.md) |
 | 백엔드 확인 기준 | [Plane `mate-pjt`](https://app.plane.so/mate-pjt/projects/35b602a8-3664-40f5-8c83-91ce49fe7c7b/issues/) · [테스트 Swagger](https://api-test.mate-bid.com/swagger-ui/index.html) |
 | DEV-58 홈 안내 결정 | 공개 전 개발 단계의 홈과 검색·공유 설명은 기존 문구를 사용한다. 기능 연결을 마친 뒤 공개 배포 전에 안내와 실제 동선을 다시 대조한다. [사용자 결정과 재개 조건](tasks/DEV-58.md#dev-58-20261126-figma-copy-decision) |
 | 11/27 프론트 승인 범위 | [알림 자동 갱신](tasks/DEV-07.md#dev-07-20261127-local-resume) · [공고 상세 날짜](tasks/DEV-14.md#dev-14-20261127-local-resume). 실행 서버 확인과 실제 통합 검증은 [공동 QA 일정](#frontend-first-20261126)에서 이어간다. |
@@ -132,7 +133,7 @@
 | DEV-10 이번 승인 범위 | 2026-11-12 사용자: DEV-10 개발·검증·두 리뷰·목적별 commit/push·PR·CI·정상 main 병합/로컬 동기화. 이번 Chromatic 월간 한도 예외, 로컬 선행/실제 API 차단 보존 답변과 실제 HTTP 연결 구현을 구분. [Brief](tasks/DEV-10.md#dev-10-brief) |
 | DEV-28 착수 당시 첫 행동 | 확정 회사 Team 명령/동의 계약·HTTP/mock과 수명 방어부터 구현. 당시 계획은 [종료 산출물](tasks/DEV-28.md#dev-28-close)로 확인하며 현재 다음 첫 행동은 위 DEV-29 인계 행을 따른다 |
 | DEV-14 외부 조건 | 현장설명일·기준일·수집일의 [로컬 표시 범위](tasks/DEV-14.md#dev-14-20261127-local-resume)는 기존 상세 API를 사용한다. 공동 QA에서 실행 버전과 실제 날짜 제공·미제공/수집 표본을 확인한다. 원문 본문은 이번 화면 범위에서 제외하고 기존 원문 링크를 유지한다. [11/26 응답 관찰](../../qa/bid-detail.md#dev-14-20261126-date-qa) |
-| DEV-13 외부 조건 | 11월 13일 사용자는 전용 이전 차수 API를 선행 조건으로 확정했다. 12월 10일 전용 공개 GET이 게시된 것을 확인했고 실행 대응·복수 차수 QA는 남았다. [기존 결정](tasks/DEV-13.md#dev-13-pol-08-handoff) · [재선정 근거](tasks/DEV-05.md#dev-05-handoff) |
+| DEV-13 외부 조건 | 11월 13일 사용자는 전용 이전 차수 API를 선행 조건으로 확정했다. 12월 9일 공개 공고 두 건의 단일 차수 응답을 확인했고 12월 10일에도 전용 GET 게시를 대조했다. 실행 대응·복수 차수 QA는 남았다. [기존 결정](tasks/DEV-13.md#dev-13-pol-08-handoff) · [12/09 관찰](tasks/DEV-13.md#dev-13-readiness-20261209) · [재선정 근거](tasks/DEV-05.md#dev-05-handoff) |
 | DEV-09 11/12 승인 이력 | 2026-11-12 사용자: DEV-09 하나의 개발·검증·두 리뷰·목적별 commit/push·PR/CI·정상 main 병합/로컬 main 동기화. 당시 PR의 Chromatic 월간 한도 문제만 예외. 실제 업무 API 변경/메일·문서 처리/운영·배포는 별도 범위 확인. 다음 Task는 선정/인계만. [사전 조사](tasks/DEV-09.md#dev-09-investigation) |
 | DEV-62 이번 승인 범위 | 2026-11-12 사용자: DEV-62 하나의 개발·검증·두 리뷰·목적별 commit/push·PR/CI·정상 main 병합/로컬 main 동기화. 이번 PR의 Chromatic 월간 한도 문제만 예외. 실제 업무 API·메일/문서 처리·서비스 운영/배포와 다음 Task 실행 제외. [Brief](tasks/DEV-62.md#dev-62-brief) |
 | DEV-60 이번 승인 범위 | 2026-11-12 사용자: DEV-60 하나의 개발·검증·두 리뷰·목적별 commit/push·PR/CI·정상 main 병합/로컬 main 동기화. 이번 PR의 Chromatic 월간 한도만 예외. 실제 업무 변경/운영/배포와 다음 Task 실행 제외. [Brief](tasks/DEV-60.md#dev-60-brief) |
@@ -205,7 +206,7 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 | 5 | [DEV-07](tasks/DEV-07.md#dev-07-20261127-local-resume) · 알림 신호와 재연결 | POL-05와 기존 STOMP·REST 계약으로 합성 전송을 사용한 로컬 구현·검증이 가능하다. 테스트 환경의 실제 연결과 알림은 공동 QA에서 확인한다. |
 | 6 | [DEV-14](tasks/DEV-14.md#dev-14-20261127-local-resume) · 공고 상세 날짜 3종 | POL-09와 기존 상세 GET으로 현장설명일·기준일·수집일을 로컬에서 연결할 수 있다. 긴 원문 본문 영역을 생략하고 기존 원문 링크를 사용한다. |
 
-1~2번의 프론트 구현은 완료됐다. 3번의 버전 출처·책임·실패 기준 결정이 남아 4번을 다음 재개 대상으로 선정했다. 이후 후보는 각 Task의 착수 조건과 순서에 따라 한 건씩 선정한다. [11/27 선정 근거와 범위](#frontend-resume-20261127)
+1~2번의 프론트 구현은 완료됐다. 11월 27일에는 3번의 버전 출처·책임·실패 기준 결정이 남아 4번을 다음 재개 대상으로 선정했다. 12월 9일에는 웹 버전 API와 남은 배포 기준을 다시 확인했다. 이후 후보는 각 Task의 착수 조건과 순서에 따라 한 건씩 선정한다. [11/27 선정 근거와 범위](#frontend-resume-20261127) · [12/09 재확인](audits/2026-12-09-backend-readiness.md#backend-20261209-remaining)
 
 - 홈 문구 [DEV-58](tasks/DEV-58.md#dev-58-20261126-figma-copy-decision)은 기능 연결 뒤 공개 전 재점검으로 보류한다. 운영 대표 주소 [POL-28](tasks/POL-28.md#pol-28-domain-decision)과 후속 [DEV-53](tasks/DEV-53.md#dev-53-pol-28-handoff)은 승인된 공식 공개 HTTPS 주소와 운영 환경 대응을 확보한 뒤 검토한다.
 
@@ -265,8 +266,8 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 | [DEV-10 · 날짜 기준·직접 기간 입력 연결](tasks/DEV-10.md) · **실제 HTTP 연결·로컬 검증 PASS / 실서버 QA 차단 보존** | 개발 | P2 | 완료 | L08 | [POL-07](tasks/POL-07.md) |
 | [DEV-11 · 금액 종류·직접 최소/최대 연결](tasks/DEV-11.md) · **실제 HTTP 연결·로컬 검증 PASS / 실서버 QA 차단 보존** | 개발 | P2 | 완료 | L09 | [POL-07](tasks/POL-07.md) |
 | [DEV-12 · 개찰결과 낙찰금액 필터 연결](tasks/DEV-12.md#dev-12-close) · **로컬 검증 통과·실제 서버 QA 차단 보존** | 개발 | P2 | 완료 | L10 | [POL-07](tasks/POL-07.md) |
-| [POL-08 · 정정 이력 조회·선택 계약 확정](tasks/POL-08.md) · **정책/문서 PASS·전용 API 실계약/제품 구현은 DEV-13 재개 조건** | 정책 결정 | P2 | 완료 | D06, C02 | [DOC-001](tasks/DOC-001.md) |
-| [DEV-13 · 상세 정정 이력 팝업·선택 연결](tasks/DEV-13.md) · **전용 공개 계약 게시 · 실행 대응과 복수 차수 표본을 자체 Gate에서 확인** | 개발 | P2 | 차단 | D06, C02 | [POL-08](tasks/POL-08.md) |
+| [POL-08 · 정정 이력 조회·선택 계약 확정](tasks/POL-08.md) · **정책·문서 PASS · 전용 API 확인과 제품 구현은 DEV-13** | 정책 결정 | P2 | 완료 | D06, C02 | [DOC-001](tasks/DOC-001.md) |
+| [DEV-13 · 상세 정정 이력 팝업·선택 연결](tasks/DEV-13.md#dev-13-readiness-20261209) · **전용 공개 계약 게시 · 실행 대응과 복수 차수 표본을 자체 Gate에서 확인** | 개발 | P2 | 차단 | D06, C02 | [POL-08](tasks/POL-08.md) |
 | [POL-09 · 원문 본문·추가 일자 제공 범위 결정](tasks/POL-09.md) · **추가 제공/계약 선행 정책·문서 PASS, 실제 계약/제품은 후속** | 정책 결정 | P2 | 완료 | D10 | [DOC-001](tasks/DOC-001.md) |
 | [DEV-14 · 입찰공고 상세의 현장설명일·기준일·수집일 표시](tasks/DEV-14.md#dev-14-close) · **로컬 표시·회귀 검증 완료·날짜 실표본은 공동 QA** | 개발 | P2 | 완료 | D10 | [POL-09](tasks/POL-09.md) |
 | [POL-10 · 소속 신청 취소 계약·권한 결정](tasks/POL-10.md) · **정책/문서 PASS·Sonner 완료 기준 확정, 제품/실제 취소는 DEV-15 후속** | 정책 결정 | P2 | 완료 | M05 | [DOC-001](tasks/DOC-001.md) |
@@ -279,17 +280,17 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 | 작업 | 유형 | 순위 | 상태 | 원본 ID | 선행 작업 |
 | --- | --- | --- | --- | --- | --- |
 | [POL-12 · 회사 갱신·비교 적용·직접 수정 정책](tasks/POL-12.md) | 정책 결정 | P2 | 완료 | U01, U02, U03, F04 | [POL-06](tasks/POL-06.md) |
-| [DEV-17 · 연도별 최신 정보·갱신 안내](tasks/DEV-17.md#dev-17-readiness-20261204) · **출처별 최신 자료·발표 상태 읽기 계약 선행** | 개발 | P2 | 차단 | U01 | [POL-12](tasks/POL-12.md) / [DEV-08](tasks/DEV-08.md) |
+| [DEV-17 · 연도별 최신 정보·갱신 안내](tasks/DEV-17.md#dev-17-readiness-20261209) · **자료 상태 API 제공·원천별 발표/최신본 비교 계약 대기** | 개발 | P2 | 차단 | U01 | [POL-12](tasks/POL-12.md) / [DEV-08](tasks/DEV-08.md) |
 | [DEV-18 · 최신 회사정보 불러오기·차이 비교](tasks/DEV-18.md) | 개발 | P2 | 대기 | U02 | [POL-12](tasks/POL-12.md) / [DEV-17](tasks/DEV-17.md) |
 | [DEV-19 · 선택한 회사정보 적용·충돌 처리](tasks/DEV-19.md) | 개발 | P2 | 대기 | U02 | [DEV-18](tasks/DEV-18.md) |
-| [DEV-20 · 회사 정보 직접 편집·저장](tasks/DEV-20.md#dev-20-readiness-20261204) · **회사 정보 일괄 저장 계약 선행** | 개발 | P2 | 차단 | U03 | [POL-12](tasks/POL-12.md) / [DEV-08](tasks/DEV-08.md) |
-| [DEV-21 · 회사 프로필 이미지 변경](tasks/DEV-21.md) | 개발 | P2 | 대기 | U03 | [POL-12](tasks/POL-12.md) / [DEV-08](tasks/DEV-08.md) |
+| [DEV-20 · 회사 정보 직접 편집·저장](tasks/DEV-20.md#dev-20-readiness-20261209) · **기본정보 PUT 제공·기존 회사 평가액/인증 일괄 저장 대기** | 개발 | P2 | 차단 | U03 | [POL-12](tasks/POL-12.md) / [DEV-08](tasks/DEV-08.md) |
+| [DEV-21 · 회사 프로필 이미지 변경](tasks/DEV-21.md#dev-21-readiness-20261209) · **업로드·교체 계약 확보·재선정 후보** | 개발 | P2 | 대기 | U03 | [POL-12](tasks/POL-12.md) / [DEV-08](tasks/DEV-08.md) |
 | [POL-13 · 서류함 생명주기·접근·삭제 계약](tasks/POL-13.md) | 정책 결정 | P2 | 완료 | F01, F02, F03, F04 | [DOC-001](tasks/DOC-001.md) |
 | [DEV-22 · 가입 후 서류함 목록·보유/만료 상태](tasks/DEV-22.md) | 개발 | P2 | 완료 | F01 | [POL-13](tasks/POL-13.md) |
 | [DEV-23 · 서류 상세·이력·다운로드](tasks/DEV-23.md) | 개발 | P2 | 완료 | F02 | [DEV-22](tasks/DEV-22.md) |
-| [DEV-24 · 서류함 문서 추가·재업로드](tasks/DEV-24.md) · **재업로드 로컬 단위 PASS·신규 추가/실통합 차단** | 개발 | P2 | 차단 | F03, C02 | [DEV-22](tasks/DEV-22.md) |
+| [DEV-24 · 서류함 문서 추가·재업로드](tasks/DEV-24.md) · **재업로드 로컬 PASS·[신규 추가 범위와 실통합 확인](audits/2026-12-09-backend-readiness.md#backend-20261209-policy)** | 개발 | P2 | 차단 | F03, C02 | [DEV-22](tasks/DEV-22.md) |
 | [DEV-25 · 보관 문서 삭제·완료 피드백](tasks/DEV-25.md) | 개발 | P2 | 완료 | F03 | [DEV-23](tasks/DEV-23.md) |
-| [DEV-26 · 서류 OCR 결과를 회사 갱신에 반영](tasks/DEV-26.md) | 개발 | P2 | 대기 | F04 | [POL-12](tasks/POL-12.md) / [DEV-19](tasks/DEV-19.md) / [DEV-24](tasks/DEV-24.md) |
+| [DEV-26 · 서류 OCR 결과를 회사 갱신에 반영](tasks/DEV-26.md) · **[증명서 기반 변경 제안 기획 보류](audits/2026-12-09-backend-readiness.md#backend-20261209-policy)** | 개발 | P2 | 대기 | F04 | [POL-12](tasks/POL-12.md) / [DEV-19](tasks/DEV-19.md) / [DEV-24](tasks/DEV-24.md) |
 
 ## 5. 팀원·권한·초대
 
@@ -313,7 +314,7 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 | [DEV-34 · 회사 간 통합 요청 발송·상태](tasks/DEV-34.md#dev-34-close) · **로컬 통과·실제 4사례 차단** | 개발 | P2 | 완료 | G01 | [POL-16](tasks/POL-16.md) / [DEV-28](tasks/DEV-28.md) |
 | [DEV-35 · 받은 통합 요청의 단계별 검토](tasks/DEV-35.md#dev-35-verification) · **로컬 검증 완료·실제 4차단** | 개발 | P2 | 완료 | G02 | [DEV-34](tasks/DEV-34.md) / [DEV-08](tasks/DEV-08.md) |
 | [DEV-36 · 통합 전체/일부 승인·완료](tasks/DEV-36.md) | 개발 | P2 | 대기 | G03 | [DEV-35](tasks/DEV-35.md) |
-| [DEV-37 · 통합 요청 거절·상태 갱신](tasks/DEV-37.md#dev-37-pol-16-handoff) · **인증 회사의 실제 거절 사유 조회 계약 필요** | 개발 | P2 | 차단 | G03 | [DEV-35](tasks/DEV-35.md) |
+| [DEV-37 · 통합 요청 거절·상태 갱신](tasks/DEV-37.md#dev-37-readiness-20261209) · **원본 회사의 사유 조회 확인·권한과 실행 대응 검증 선행** | 개발 | P2 | 차단 | G03 | [DEV-35](tasks/DEV-35.md) |
 
 ## 7. 계정·설정·정책 보완
 
@@ -322,7 +323,7 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 | [QA-14 · 설정 홈·현재 메뉴·로그아웃 회귀](tasks/QA-14.md#qa-14-verification) · **로컬 회귀 통과·실제 MSET-02 재확인 대기** | 검증 | P2 | 완료 | S01 | [PREP-01](tasks/PREP-01.md) |
 | [POL-17 · 계정 정보 변경·인증 방식 결정](tasks/POL-17.md#pol-17-close) · **조회 전용 정책·문서 범위** | 정책 결정 | P2 | 완료 | S02, C02 | [DOC-001](tasks/DOC-001.md) |
 | [DEV-38 · 계정 정보 조회·승인된 변경 연결](tasks/DEV-38.md#dev-38-verification) · **본인 이메일 조회 차수, 변경·재인증 계약 대기** | 개발 | P2 | 완료 | S02 | [POL-17](tasks/POL-17.md) |
-| [POL-18 · 탈퇴 조건·회사 권한·데이터 처리 결정](tasks/POL-18.md#pol-18-contract) · **서버 계약·보존/철회 정책과 D2 인증/화면 결정 필요** | 정책 결정 | P2 | 차단 | S03, C02 | [POL-14](tasks/POL-14.md) / [POL-17](tasks/POL-17.md) |
+| [POL-18 · 탈퇴 조건·회사 권한·데이터 처리 결정](tasks/POL-18.md#pol-18-contract) · **[MATEP-291 정책 결정 대기](audits/2026-12-09-backend-readiness.md#backend-20261209-policy)·서버 계약과 D2 기준 선행** | 정책 결정 | P2 | 차단 | S03, C02 | [POL-14](tasks/POL-14.md) / [POL-17](tasks/POL-17.md) |
 | [DEV-39 · 탈퇴 조건 확인·인증·확인 UI](tasks/DEV-39.md) | 개발 | P2 | 대기 | S03, C02 | [POL-18](tasks/POL-18.md) / [DEV-38](tasks/DEV-38.md) |
 | [DEV-40 · 탈퇴 실행·완료·승인된 철회 연결](tasks/DEV-40.md) | 개발 | P2 | 대기 | S03 | [DEV-39](tasks/DEV-39.md) |
 | [POL-19 · 알림 디자인·중앙 정책·인증 시간 정합성 결정](tasks/POL-19.md#pol-19-close) · **정책·문서 범위** | 정책 결정 | P2 | 완료 | S06, S09 | [DOC-001](tasks/DOC-001.md) |
@@ -330,9 +331,9 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 | [POL-20 · 받은 알림 삭제/숨김·보존 정책 확정](tasks/POL-20.md#pol-20-close) · **수동 삭제 확정·보존 기간 및 파기 보류** | 정책 결정 | P2 | 완료 | N02 | [DOC-001](tasks/DOC-001.md) |
 | [DEV-43 · 받은 알림 선택·삭제/숨김 연결](tasks/DEV-43.md#dev-43-close) · **로컬 범위 통과·실제 NDEL 9차단** | 개발 | P2 | 완료 | N02 | [POL-20](tasks/POL-20.md) |
 | [POL-21 · 가입 중 실적·인증 직접 편집 계약](tasks/POL-21.md#pol-21-close) · **정책·문서 검증 완료** | 정책 결정 | P2 | 완료 | O09 | [DOC-001](tasks/DOC-001.md) |
-| [DEV-44 · 가입 실적·인증 직접 수정 UI 연결](tasks/DEV-44.md#dev-44-pol-21-contract-gate) · **두 경로의 최종 등록·보정 저장 계약 선행** | 개발 | P2 | 차단 | O09 | [POL-21](tasks/POL-21.md) |
+| [DEV-44 · 가입 실적·인증 직접 수정 UI 연결](tasks/DEV-44.md#dev-44-readiness-20261209) · **두 등록 경로 수기 저장 제공·중복/전환 범위 확인** | 개발 | P2 | 차단 | O09 | [POL-21](tasks/POL-21.md) |
 | [POL-22 · 회사 조건을 개인 필터로 가져오는 정책](tasks/POL-22.md#pol-22-close) · **정책·문서 검증 완료** | 정책 결정 | P2 | 완료 | L11 | [POL-06](tasks/POL-06.md) |
-| [DEV-45 · 회사 조건의 명시적 개인 필터 가져오기](tasks/DEV-45.md#dev-45-pol-22-gate) · **DEV-08 선행과 권한·전체 결측 서버 계약 대기** | 개발 | P2 | 대기 | L11 | [POL-22](tasks/POL-22.md) / [DEV-08](tasks/DEV-08.md) |
+| [DEV-45 · 회사 조건의 명시적 개인 필터 가져오기](tasks/DEV-45.md#dev-45-readiness-20261209) · **확인 회사와 빈 조건 보존 보완·권한/통합 제한 확인** | 개발 | P2 | 대기 | L11 | [POL-22](tasks/POL-22.md) / [DEV-08](tasks/DEV-08.md) |
 
 ## 8. 지원·콘텐츠·품질
 
@@ -341,14 +342,14 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 | [POL-23 · 최근/추천 검색어 공급원·보존 결정](tasks/POL-23.md#pol-23-close) · **최근 기록 정책·문서 검증 완료, 관리형 추천의 표시 보류** | 정책 결정 | P3 | 완료 | L04 | [DOC-001](tasks/DOC-001.md) |
 | [DEV-47 · 공개 목록의 최근 검색어 팝업](tasks/DEV-47.md#dev-47-close) · **BKEY 8건 로컬 검증·추천 보류** | 개발 | P3 | 완료 | L04 | [POL-23](tasks/POL-23.md) |
 | [POL-24 · 네이버 로그인 지원 여부 결정](tasks/POL-24.md#pol-24-close) · **MVP Google 단독 정책·문서 범위** | 정책 결정 | P3 | 완료 | O02 | [DOC-001](tasks/DOC-001.md) |
-| [DEV-48 · 승인된 네이버 OAuth 연결](tasks/DEV-48.md#dev-48-pol-24-handoff) · **MVP 제외, 신규 승인·계약·QA 선행** | 개발 | P3 | 보류 | O02 | [POL-24](tasks/POL-24.md) |
+| [DEV-48 · 승인된 네이버 OAuth 연결](tasks/DEV-48.md#dev-48-pol-24-handoff) · **[OAuth 계약 제공](audits/2026-12-09-backend-readiness.md#backend-20261209-policy)·MVP 노출 결정과 실인증 선행** | 개발 | P3 | 보류 | O02 | [POL-24](tasks/POL-24.md) |
 | [POL-25 · 서비스 이용안내 콘텐츠·목적지 결정](tasks/POL-25.md#pol-25-close) · **버전 팝업 정책과 후속 승인 조건** | 정책 결정 | P3 | 완료 | S07 | [DOC-001](tasks/DOC-001.md) |
-| [DEV-49 · 서비스 이용안내 진입 연결](tasks/DEV-49.md#dev-49-pol-25-gate) · **공식 버전 출처·책임·조회 실패 기준 선행** | 개발 | P3 | 차단 | S07 | [POL-25](tasks/POL-25.md) |
+| [DEV-49 · 서비스 이용안내 진입 연결](tasks/DEV-49.md#dev-49-pol-25-gate) · **[최신·최소 버전 API 제공](audits/2026-12-09-backend-readiness.md#backend-20261209-remaining)·실행 빌드 버전·책임·표시 기준 대기** | 개발 | P3 | 차단 | S07 | [POL-25](tasks/POL-25.md) |
 | [POL-26 · 의견 보내기·문의 수집 채널 결정](tasks/POL-26.md#pol-26-close) · **공통 외부 폼 링크 정책과 프론트 데이터 경계** | 정책 결정 | P3 | 완료 | S08 | [DOC-001](tasks/DOC-001.md) |
 | [DEV-50 · 설정·FAQ 의견 보내기 연결](tasks/DEV-50.md#dev-50-close) · **공통 폼 링크·공개 열람·두 진입점 검증** | 개발 | P3 | 완료 | S08 | [POL-26](tasks/POL-26.md) |
 | [POL-27 · 메이트 소식 발행·콘텐츠 공급원 결정](tasks/POL-27.md#pol-27-close) · **공식 API와 공개 조회 정책·문서 범위** | 정책 결정 | P3 | 완료 | W01, W02 | [DOC-001](tasks/DOC-001.md) |
-| [DEV-51 · 메이트 소식 목록·필터·GNB 연결](tasks/DEV-51.md#dev-51-pol-27-handoff) · **공개 목록 API 계약·개발 배포 선행** | 개발 | P3 | 차단 | W01 | [POL-27](tasks/POL-27.md) |
-| [DEV-52 · 소식 상세·이미지·목록 복귀](tasks/DEV-52.md#dev-52-pol-27-handoff) · **DEV-51과 공개 상세 계약 선행** | 개발 | P3 | 대기 | W02 | [DEV-51](tasks/DEV-51.md) |
+| [DEV-51 · 메이트 소식 목록·필터·GNB 연결](tasks/DEV-51.md#dev-51-readiness-20261209) · **공개 목록 계약과 응답 확인·재선정 후보** | 개발 | P3 | 차단 | W01 | [POL-27](tasks/POL-27.md) |
+| [DEV-52 · 소식 상세·이미지·목록 복귀](tasks/DEV-52.md#dev-52-pol-27-handoff) · **[Markdown 상세 계약 제공](audits/2026-12-09-backend-readiness.md#backend-20261209-reopen)·DEV-51과 이미지 기준 선행** | 개발 | P3 | 대기 | W02 | [DEV-51](tasks/DEV-51.md) |
 | [POL-28 · 운영 canonical URL·OG 이미지 결정](tasks/POL-28.md#pol-28-contract) · **공통 이미지·발행 기준 승인, 정식 운영 주소 확정 대기** | 정책 결정 | P3 | 차단 | C03 | [DOC-001](tasks/DOC-001.md) |
 | [DEV-53 · OG 이미지·canonical 메타데이터 연결](tasks/DEV-53.md#dev-53-pol-28-handoff) · **POL-28 운영 주소 결정과 공개 자산 확인 선행** | 개발 | P3 | 대기 | C03 | [POL-28](tasks/POL-28.md) |
 | [DEV-54 · 상세 페이지 main 랜드마크 중첩 해소](tasks/DEV-54.md#dev-54-close) · **정상·오류 본문 랜드마크와 접근성 회귀 검증** | 개발 | P3 | 완료 | C04 | [DOC-001](tasks/DOC-001.md) |
@@ -373,7 +374,7 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 | [DEV-63 · 개인 필터 reset의 빈 SAVED 계약 정합성](tasks/DEV-63.md) | 개발 | P0 | 완료 | L11 | [QA-17](tasks/QA-17.md) |
 | [DEV-64 · 공개 상세 레이아웃·단위 전환 UI 정합성](tasks/DEV-64.md#dev-64-close) | 개발 | P2 | 완료 | D01, D02, C01 | [POL-29](tasks/POL-29.md) |
 | [DEV-65 · 공개 목록·홈 mock의 검색·view 정책 정합성](tasks/DEV-65.md) | 개발 | P0 | 완료 | H02, L01, L03, L12 | [QA-17](tasks/QA-17.md) |
-| [DEV-66 · 알림 설정 Figma 화면·미지원 API 연결 경계](tasks/DEV-66.md#dev-66-close) · **비활성 화면 범위와 별도 활성화 선행** | 개발 | P2 | 완료 | S04, S06, C01 | [POL-29](tasks/POL-29.md) / [POL-19](tasks/POL-19.md) |
+| [DEV-66 · 알림 설정 Figma 화면·미지원 API 연결 경계](tasks/DEV-66.md#dev-66-close) · **비활성 화면 범위 완료·[야간 활성화 정책과 스케줄러 QA](audits/2026-12-09-backend-readiness.md#backend-20261209-policy)** | 개발 | P2 | 완료 | S04, S06, C01 | [POL-29](tasks/POL-29.md) / [POL-19](tasks/POL-19.md) |
 
 ## 2026-11-11 · POL-29 화면 기준 인계
 
