@@ -2,6 +2,8 @@
 
 2026-11-12 KST · [Task/Brief](../development/figma-v01/tasks/DEV-62.md#dev-62-brief) · [WBS](../development/figma-v01/README.md) · [Context Audit](../development/figma-v01/reviews/DEV-62-context.md).
 
+2026-12-10 DEV-04에서 ‘알림 설정 공고’의 목록 메뉴를 연결했다. 아래 NGC-05의 비활성 판정은 DEV-62 당시 결과이며, 현재 목록 진입은 [DEV-04 로컬 QA](my-bid-notice-alerts.md#dev-04-local-qa)에서 확인한다.
+
 ## 범위와 근거
 
 - 공고별 내부 알림·08:30 맞춤 이메일·받은 소식 조회/이동·미지원 관리/편집 안내만 교정했다. 데이터/Repository/DTO/mock 계약·URL·활성 조건·삭제/보존 정책은 바꾸지 않았다.

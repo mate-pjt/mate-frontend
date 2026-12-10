@@ -6,8 +6,9 @@
 | --- | --- |
 | 갱신일 | 2026-12-10 KST |
 | 현재 작업 | — |
-| 다음 작업 | [DEV-04 · 알림 등록 공고 전체/분류별 관리 목록](tasks/DEV-04.md#dev-04-pol-03-handoff) |
-| 다음 첫 행동 | 목록 Figma·현재 `/my` 메뉴와 `bidAlerts` Repository를 분류 생략 GET과 대조해 조회 전용 Brief와 MBAL-01~03 검증을 정의한다. [DEV-04 인계](tasks/POL-03.md#pol-03-handoff) |
+| 다음 작업 | [DEV-05 · 등록 공고 선택·일괄 알림 해제](tasks/DEV-05.md) |
+| 다음 첫 행동 | 기존 등록 목록의 선택 가능한 범위와 POL-03의 `SELECTED`·`ALL` 대상, 확인·재조회 계약을 MBAL-04~08과 대조해 요구사항을 정리한다. [DEV-05 인계](tasks/DEV-04.md#dev-04-handoff) |
+| DEV-04 검증 근거 | 마이페이지에서 전체·분류별 목록과 페이지를 조회하고 상세 변경 뒤 재조회한다. 실제 MBAL-01~03은 공동 QA에 있다. [로컬 QA](../../qa/my-bid-notice-alerts.md#dev-04-local-qa) · [검토](reviews/DEV-04.md#dev-04-review) · [Git 전달](tasks/DEV-04.md#dev-04-delivery) |
 | POL-03 검증 근거 | 전체/분류 조회와 선택/전체 해제 계약을 문서로 확정했다. 실제 인증 조회·해제와 복구는 공동 QA에서 확인한다. [정책](tasks/POL-03.md#pol-03-contract) · [QA](../../qa/my-bid-notice-alerts.md#pol-03-qa) · [검토](reviews/POL-03.md#pol-03-review) |
 | DEV-35 검증 근거 | 팀원·회사 정보 단계, 별도 대표자 승인, 실패 뒤 재조회를 연결했다. MERGE-05~08의 실제 4차단은 공동 QA에서 이어간다. [로컬 QA](../../qa/company-merge.md#dev-35-local-qa) · [리뷰](reviews/DEV-35.md#dev-35-review) · [Git 전달](tasks/DEV-35.md#dev-35-delivery) |
 | DEV-20 확인 근거 | 시공능력평가액·인증의 단건 쓰기 계약을 확인했다. 사용자 결정에 따라 회사 정보 일괄 저장 계약을 기다린다. 계약 확보 뒤 로컬 검증과 Git 전달을 먼저 진행하고 실제 QA는 공동 일정에서 확인한다. [사용자 결정과 재개 조건](tasks/DEV-20.md#dev-20-readiness-20261204) · [회사 QA](../../qa/my-company.md#dev-20-readiness-qa) · [검토](reviews/DEV-20.md#dev-20-readiness-review) |
@@ -179,7 +180,7 @@ P0 기존 기능의 실제 QA·공개 준비 → P1 맞춤/알림 여정·나의
 DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 때문에 P0로 올렸다. QA-03은 P0 상세 통합에서 이미 구현된 P2 표시도 함께 확인한다. 나머지 원본 항목 우선순위는 coverage.md에 그대로 보존했다.
 기존 기능의 대기 QA/승인 예외를 새 기능 전체의 예외로 확대하지 않는다. 작업 차단 시 다음 기능으로 자동 전환하지 않으며 아래 workflow의 재개·예외 규칙을 따른다.
 
-현재 집계 **완료 74 · 차단 24 · 대기 13 · 준비 1 · 보류 2**로 총 114개다. POL-14의 기존 정책 PASS와 이번 MAT-290 연결 문서 후속 PASS를 구분해 보존한다. DEV-27은 이번 로컬 선행 범위 완료이며 실제 조회 부분 차단·추가 hidden 미실행을 보존한다. DEV-28은 병합 직전 새 원격 Major2/FAIL을 보존하고 사용자 추가1회 승인 뒤 두 수정·842 tests/로컬 QA/문서·두 리뷰를 통과했다. 실제 API QA9소유 부분 차단을 보존한다. DEV-29의 당시 D1 로컬 범위·실제7부분 차단과 DEV-30의 이번 D1/D2 로컬 범위·실제6부분 차단은 별개다. DEV-30은 초기 독립 FAIL/마지막 자동 수정3/3 뒤1001 tests·로컬 QA·문서·두 리뷰를 통과했으며 DEV-31은 선정·인계만 했다. 선행 DEV-29의 main 반영을 확인했다. DEV-25의 로컬/실제 삭제 QA6차단과 전달 이력은 보존한다. DEV-24 신규 추가/실통합·MAT-162와 기존 QA/예외·원본79개/Task114개·의존성156개를 보존하며 Git 전달은 실제 PR/최종 head에서 별도 확인한다.
+현재 집계 **완료 77 · 차단 23 · 대기 11 · 준비 1 · 보류 2**로 총 114개다. POL-14의 기존 정책 PASS와 이번 MAT-290 연결 문서 후속 PASS를 구분해 보존한다. DEV-27은 이번 로컬 선행 범위 완료이며 실제 조회 부분 차단·추가 hidden 미실행을 보존한다. DEV-28은 병합 직전 새 원격 Major2/FAIL을 보존하고 사용자 추가1회 승인 뒤 두 수정·842 tests/로컬 QA/문서·두 리뷰를 통과했다. 실제 API QA9소유 부분 차단을 보존한다. DEV-29의 당시 D1 로컬 범위·실제7부분 차단과 DEV-30의 이번 D1/D2 로컬 범위·실제6부분 차단은 별개다. DEV-30은 초기 독립 FAIL/마지막 자동 수정3/3 뒤1001 tests·로컬 QA·문서·두 리뷰를 통과했으며 DEV-31은 선정·인계만 했다. 선행 DEV-29의 main 반영을 확인했다. DEV-25의 로컬/실제 삭제 QA6차단과 전달 이력은 보존한다. DEV-24 신규 추가/실통합·MAT-162와 기존 QA/예외·원본79개/Task114개·의존성156개를 보존하며 Git 전달은 실제 PR/최종 head에서 별도 확인한다.
 
 상태: **대기**(순서/선행 조건 대기), **준비**(다음 요구사항 Gate 대상으로 선택), **진행**, **검증**, **리뷰**, **차단**(알려진 외부 조건), **보류**(정책/조건부 범위), **완료**(해당 단위 검증·리뷰 근거 확보). 상태 정의와 전환 조건은 [workflow.md](workflow.md)를 따른다.
 
@@ -245,8 +246,8 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 | [POL-02 · 맞춤 공고 조회·개인 필터 의미 확정](tasks/POL-02.md#pol-02-read-contract-20261126) · **조회 정책·문서 검증 완료 · 실제 QA 별도** | 정책 결정 | P1 | 완료 | L02, H03 | [DOC-001](tasks/DOC-001.md) |
 | [DEV-03 · 맞춤 공고 목록과 홈 CTA 여정 연결](tasks/DEV-03.md#dev-03-close) · **프론트 구현·로컬 검증 완료 · 실제 통합 공동 일정** | 개발 | P1 | 완료 | L02, H03 | [POL-02](tasks/POL-02.md) |
 | [POL-03 · 등록 공고 전체 목록·일괄 해제 계약 확정](tasks/POL-03.md#pol-03-contract) · **정책·문서 검증 완료** | 정책 결정 | P1 | 완료 | A01, A02 | [DOC-001](tasks/DOC-001.md) |
-| [DEV-04 · 알림 등록 공고 전체/분류별 관리 목록](tasks/DEV-04.md#dev-04-pol-03-handoff) | 개발 | P1 | 준비 | A01 | [POL-03](tasks/POL-03.md) |
-| [DEV-05 · 등록 공고 선택·일괄 알림 해제](tasks/DEV-05.md) | 개발 | P1 | 대기 | A02 | [DEV-04](tasks/DEV-04.md) |
+| [DEV-04 · 알림 등록 공고 전체/분류별 관리 목록](tasks/DEV-04.md#dev-04-verification) · **프런트 구현·로컬 검증 완료 · 실제 통합 공동 QA** | 개발 | P1 | 완료 | A01 | [POL-03](tasks/POL-03.md) |
+| [DEV-05 · 등록 공고 선택·일괄 알림 해제](tasks/DEV-05.md) | 개발 | P1 | 준비 | A02 | [DEV-04](tasks/DEV-04.md) |
 | [POL-04 · 받은 알림 actionPath·이동/읽음 정책 확정](tasks/POL-04.md) | 정책 결정 | P1 | 완료 | N03 | [DOC-001](tasks/DOC-001.md) |
 | [DEV-06 · 받은 알림의 안전한 대상 화면 이동](tasks/DEV-06.md) | 개발 | P1 | 차단 | N03 | [POL-04](tasks/POL-04.md) |
 | [POL-05 · 알림 변경 신호·REST 재조회 계약 확정](tasks/POL-05.md) | 정책 결정 | P1 | 완료 | N04 | [DOC-001](tasks/DOC-001.md) |
