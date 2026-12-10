@@ -155,6 +155,27 @@ export function createMockBidRepository(now: () => number = Date.now, scenario =
       filtered.sort((a, b) => query.view === "result" ? Date.parse(b.bid.schedule.openAt!) - Date.parse(a.bid.schedule.openAt!) : Date.parse(a.bid.schedule.bidCloseAt!) - Date.parse(b.bid.schedule.bidCloseAt!));
       return { items: filtered.slice((query.page - 1) * query.size, query.page * query.size).map(entry => entry.item), totalCount: filtered.length, page: query.page, size: query.size };
     },
+    async getBidNoticeCardDetails(id, includeResult) {
+      await available();
+      const entry = scenario === "empty" ? undefined : all.find(row => row.item.id === id && row.published && !row.deleted);
+      if (!entry) return null;
+
+      const { bid } = entry;
+      return {
+        id: bid.id,
+        noticeNumber: bid.noticeNumber,
+        title: bid.title,
+        bidType: bid.bidType,
+        status: bid.status,
+        agency: bid.agencies.demandName ?? bid.agencies.noticeName,
+        contractMethod: bid.procedure.contractMethod,
+        estimatedPrice: bid.amount.estimatedPrice,
+        bidBeginAt: bid.schedule.bidBeginAt,
+        bidCloseAt: bid.schedule.bidCloseAt,
+        openAt: bid.schedule.openAt,
+        resultAvailable: includeResult ? entry.closed : undefined,
+      };
+    },
     async getBidDetail(query): Promise<BidDetailPageData | null> {
       await available();
       const entry = scenario === "empty" ? null : all.find(entry => entry.item.id === query.id);

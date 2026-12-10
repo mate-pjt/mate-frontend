@@ -36,6 +36,10 @@ export function getBidDetail(query: BidDetailQuery) {
   return cachedBidDetail(query.id, query.classificationNo, query.itemPage, query.resultId, query.participantsPage);
 }
 
+export function getBidNoticeCardDetails(id: string) {
+  return getRepositories().detail.getBidNoticeCardDetails(id, getDataConfig().sources.bidAlerts === "mock");
+}
+
 export function getBidFilterOptions() {
   return getRepositories().list.getFilterOptions();
 }

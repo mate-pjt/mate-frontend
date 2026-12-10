@@ -1,11 +1,22 @@
 import { ApiError } from "../shared/errors";
 import type { AuthAccess, HttpClient } from "../shared/http";
-import type { BidNoticeAlertStatus, BidAlertsRepository } from "./contracts";
+import type { BidAlertListQuery, BidNoticeAlertStatus, BidAlertsRepository } from "./contracts";
+import { mapBidAlertList } from "./list-api-mapper";
+import { assertBidAlertListQuery } from "./list-contract";
 
+const alertsPath = "/api/v1/me/bid-notice-alerts";
 export function createHttpBidAlertsRepository(http: HttpClient): BidAlertsRepository {
   const authorizedRequest = http.authorized;
   function alertPath(bidNoticeId: string): string {
-    return `/api/v1/me/bid-notice-alerts/${encodeURIComponent(bidNoticeId)}`;
+    return `${alertsPath}/${encodeURIComponent(bidNoticeId)}`;
+  }
+
+  async function getBidAlertList(access: AuthAccess, query: BidAlertListQuery, signal?: AbortSignal) {
+    assertBidAlertListQuery(query);
+    const params = new URLSearchParams({ page: String(query.page), size: String(query.size) });
+    if (query.category !== null) params.set("category", query.category);
+    const response = await authorizedRequest<unknown>(access, `${alertsPath}?${params}`, { signal });
+    return mapBidAlertList(response, query);
   }
 
   async function requestAlertStatus(access: AuthAccess, bidNoticeId: string, method: "GET" | "PUT" | "DELETE", signal?: AbortSignal) {
@@ -32,5 +43,5 @@ export function createHttpBidAlertsRepository(http: HttpClient): BidAlertsReposi
     return requestAlertStatus(access, bidNoticeId, "DELETE");
   }
 
-  return { getBidNoticeAlert, activateBidNoticeAlert, deactivateBidNoticeAlert };
+  return { getBidAlertList, getBidNoticeAlert, activateBidNoticeAlert, deactivateBidNoticeAlert };
 }

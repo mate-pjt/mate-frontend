@@ -8,6 +8,7 @@ import type {
 } from "@/types/bid-detail";
 import { isCalendarDate } from "@/features/bid-notice-filters/date-filter";
 
+import type { BidNoticeCardDetails } from "./contracts";
 import type {
   BidNoticeAttachmentListDto,
   BidNoticeDetailDto,
@@ -35,6 +36,27 @@ const contractLabels = {
 } as const;
 
 const bidTypeValues = { CONSTRUCTION: "construction", SERVICE: "service", GOODS: "goods" } as const;
+
+export function mapBidNoticeCardDetails(data: BidNoticeDetailDto): BidNoticeCardDetails {
+  if (!validId(data.id) || !data.sourceKey.bidNtceNo || !data.header.noticeName || !Object.hasOwn(bidTypeValues, data.header.bidType)) {
+    throw new Error("공고 카드 정보를 확인하지 못했습니다.");
+  }
+
+  const { bidNtceNo, bidNtceOrd } = data.sourceKey;
+  return {
+    id: String(data.id),
+    noticeNumber: bidNtceOrd ? `${bidNtceNo}-${bidNtceOrd}` : bidNtceNo,
+    title: data.header.noticeName,
+    bidType: bidTypeValues[data.header.bidType],
+    status: data.header.status,
+    agency: clean(data.agencies.demandAgency.name) ?? clean(data.agencies.noticeAgency.name),
+    contractMethod: data.procedure.contractMethod ? contractLabels[data.procedure.contractMethod] ?? null : null,
+    estimatedPrice: safeAmount(data.amount.estimatedPrice),
+    bidBeginAt: data.schedule.bidBeginAt ?? null,
+    bidCloseAt: data.schedule.bidCloseAt ?? null,
+    openAt: data.schedule.openAt ?? null,
+  };
+}
 
 export function mapBidDetail(data: BidNoticeDetailDto): BidDetail {
   if (!validId(data?.id) || !data.sourceKey?.bidNtceNo || !data.header?.noticeName || !data.classificationContext) {
