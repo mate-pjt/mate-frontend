@@ -126,3 +126,9 @@
 
 - P0의 실제 통합과 취합은 공동 일정 및 선행을 기다리고 P1에는 착수할 후보가 없다. P2의 DEV-18·19는 선행을, DEV-21은 회사 이미지 전용 관리 계약을 기다린다. 다음 순서에서 DEV-34·DEV-08의 직접 선행이 충족된 DEV-35를 선정했다. 팀원 검토와 회사 정보 요약·일괄 이전/건너뛰기 기준은 기존 POL-16 D2를 적용한다. [WBS 선정 기준](../workflow.md#next-task-selection) · [DEV-35](DEV-35.md) · [POL-16 기준](POL-16.md#pol-16-contract)
 - 다음 대화에서는 받은 회사 통합 사건의 팀원 검토와 회사 정보 검토에 대해 현행 사건 상세·팀원 결정·수동 설정 계약, 유효 권한·버전과 MERGE-05~08의 실행 조건을 대조해 자체 Brief부터 작성한다. 이번에는 다음 작업의 선정과 인계까지다. [회사 통합 QA](../../../qa/company-merge.md#pol-16-merge-qa)
+
+<a id="dev-20-readiness-20261209"></a>
+
+## 2026-12-09 KST · 기본정보 편집 API 재확인
+
+`PUT .../basic-information`의 범위는 업종·대표 업종·주소·개업일이다. 기존 회사의 평가액·인증 쓰기는 단건이다. 재선정하려면 사용자가 선택한 기존 회사 평가액·인증의 일괄 저장 계약이 필요하다. 사진 API는 DEV-21의 업로드·교체에 사용한다. [PR #180](https://github.com/mate-pjt/mate-backend/pull/180) · [기존 사용자 결정](#dev-20-readiness-20261204) · [백엔드 재점검](../audits/2026-12-09-backend-readiness.md#backend-20261209-remaining)
