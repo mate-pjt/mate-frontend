@@ -45,10 +45,16 @@ export type BidAlertListPage = BidAlertListQuery & {
   totalPages: number;
   counts: BidAlertCounts;
 };
+export type BidAlertRelease =
+  | { scope: "SELECTED"; bidNoticeIds: readonly number[] }
+  | { scope: "ALL"; bidNoticeIds?: never };
+export type BidAlertReleaseResult = { releasedCount: number; counts: BidAlertCounts };
+
 export type ReadBidAlertCardDetails = (ids: number[]) => Promise<{ items: BidNoticeCardDetails[]; incomplete: boolean }>;
 
 export interface BidAlertsRepository {
   getBidAlertList(access: AuthAccess, query: BidAlertListQuery, signal?: AbortSignal): Promise<BidAlertListPage>;
+  releaseBidAlerts(access: AuthAccess, release: BidAlertRelease, signal?: AbortSignal): Promise<BidAlertReleaseResult>;
   getBidNoticeAlert(access: AuthAccess, bidNoticeId: string, signal?: AbortSignal): Promise<BidNoticeAlertStatus>;
   activateBidNoticeAlert(access: AuthAccess, bidNoticeId: string): Promise<BidNoticeAlertStatus>;
   deactivateBidNoticeAlert(access: AuthAccess, bidNoticeId: string): Promise<BidNoticeAlertStatus>;
