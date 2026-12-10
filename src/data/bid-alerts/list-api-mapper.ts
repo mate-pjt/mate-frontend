@@ -10,11 +10,11 @@ function invalidList(): never {
   throw new ApiError(200, "INVALID_BID_ALERT_LIST", "공고 알림 목록의 응답을 확인하지 못했습니다.");
 }
 
-function mapCounts(value: unknown): BidAlertCounts {
-  if (!isRecord(value)) invalidList();
+export function parseBidAlertCounts(value: unknown): BidAlertCounts | null {
+  if (!isRecord(value)) return null;
   const { total, general, corrected, closed, resultCompleted } = value;
   if (!isCount(total) || !isCount(general) || !isCount(corrected) || !isCount(closed) || !isCount(resultCompleted) ||
-    total !== general + corrected + closed + resultCompleted) invalidList();
+    total !== general + corrected + closed + resultCompleted) return null;
   return { total, general, corrected, closed, resultCompleted };
 }
 
@@ -40,7 +40,8 @@ export function mapBidAlertList(value: unknown, query: BidAlertListQuery): BidAl
   if (!isRecord(value) || !Array.isArray(value.content) || value.category !== query.category ||
     value.page !== query.page || value.size !== query.size || !isCount(value.totalElements) || !isCount(value.totalPages)) invalidList();
 
-  const counts = mapCounts(value.counts);
+  const counts = parseBidAlertCounts(value.counts);
+  if (!counts) invalidList();
   const totalElements = counts[query.category === null ? "total" : bidAlertCountKeys[query.category]];
   const totalPages = Math.ceil(totalElements / query.size);
   const expectedRows = Math.max(0, Math.min(query.size, totalElements - query.page * query.size));

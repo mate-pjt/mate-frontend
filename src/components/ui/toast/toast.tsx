@@ -10,9 +10,10 @@ let activeToastId: number | string | undefined;
 
 export type ShowToastOptions = {
   duration?: number;
+  iconSrc?: string;
 };
 
-function ToastContent({ message }: { message: string }) {
+function ToastContent({ message, iconSrc }: { message: string; iconSrc: string }) {
   return (
     <div className="mx-auto flex min-h-14 w-fit max-w-[calc(100vw-32px)] items-center gap-2 rounded-2xl bg-grayscale-900 px-4 py-2.5 text-basic-white">
       <Image
@@ -20,7 +21,7 @@ function ToastContent({ message }: { message: string }) {
         aria-hidden
         className="size-8 shrink-0"
         height={32}
-        src="/icon/24dp/check_circle.svg"
+        src={iconSrc}
         width={32}
       />
       <span className="min-w-0 type-heading-9">{message}</span>
@@ -34,12 +35,12 @@ function clearActiveToast(toastId: number | string) {
   }
 }
 
-export function showToast(message: string, { duration = DEFAULT_TOAST_DURATION }: ShowToastOptions = {}) {
+export function showToast(message: string, { duration = DEFAULT_TOAST_DURATION, iconSrc = "/icon/24dp/check_circle.svg" }: ShowToastOptions = {}) {
   if (activeToastId !== undefined) {
     sonnerToast.dismiss(activeToastId);
   }
 
-  const id = sonnerToast.custom(() => <ToastContent message={message} />, {
+  const id = sonnerToast.custom(() => <ToastContent message={message} iconSrc={iconSrc} />, {
     duration,
     onAutoClose: (closedToast) => clearActiveToast(closedToast.id),
     onDismiss: (dismissedToast) => clearActiveToast(dismissedToast.id),
