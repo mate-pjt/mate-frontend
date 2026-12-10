@@ -84,3 +84,11 @@
 - 구현 시 기존 bids 공개 Repository/server·DTO/mapper 경계를 지킨다. 현재 내부 BidDetail에는 원본 번호/차수 별도 값이 없으므로 raw sourceKey를 보존하는 최소 확장이 필요하다. 표시용 `noticeNumber`를 split해서 번호/차수를 역산하지 않는다. 같은 차수의 현재 저장본과 과거 시점 snapshot, 차수와 정정 횟수/최초/최신을 혼동하지 않는다.
 - 완료 기준의 구체 사례는 [HIST-01~12](POL-08.md#pol-08-dev13-gate)와 [기존 QA 후속 기준](../../../qa/bid-detail.md#pol-08-followup)에 연결한다. 실제 새 계약의 정상/빈/누락/오류·페이지·ID/원본키/분류·선택/닫기·하드 리로드/뒤로 가기·접근 불가·키보드/모바일을 검증하고 현재 scripts의 자동/실제 Next/브라우저·두 리뷰를 수행한다. mock/HTTP 대역/실제 API 결과는 별도다.
 - 이 추가 기록은 정책/재개 기준 인계다. DEV-13 설계·계약 구현·제품/실제 복수 차수 QA·DEV-13 Git 전달은 시작하지 않았다. 전용 계약 전에 로컬 구현부터 시작할 예외도 없으며 기존 QA-03의1통과8차단·DETAIL-04/타 Task의 차단·승인 예외를 보존한다.
+
+<a id="dev-13-readiness-20261209"></a>
+
+## 2026-12-09 KST · 이전 정정 차수 API 확인
+
+전용 `correction-rounds` 공개 GET을 확인했다. 현재 차수를 포함해 최신순으로 제공하며 선택할 상세의 내부 ID와 차수 문자열을 반환한다. 개발 서버에서 두 공개 공고의 단일 차수 응답을 확인했다. [PR #165](https://github.com/mate-pjt/mate-backend/pull/165) · [백엔드 재점검](../audits/2026-12-09-backend-readiness.md#backend-20261209-reopen)
+
+재선정 시 기존 상세의 내부 ID로 차수 목록을 읽고 응답 ID로 이동하는 흐름을 검토한다. 복수 차수·간격·시각 결측, 현재 차수 표시, 대상 상세 이동과 뒤로 가기를 [HIST-01~12](POL-08.md#pol-08-dev13-gate)와 대조해 자체 Brief에 기록한다.
