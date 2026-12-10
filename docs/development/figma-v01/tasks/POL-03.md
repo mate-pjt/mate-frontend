@@ -82,6 +82,14 @@
 - 추가 완료/재개 기준: counts.total/GENERAL/프론트 합산을 전체 서버 정렬·pagination의 대체로 쓰지 않는다. DEV-04/05의 기존 계약 차단 유지.
 - 이 절은 날짜별 후속 계획이다. 앞선 결정/QA/예외 이력을 대체하지 않으며 제품 구현·실제 업무 API 변경/새 통합 PASS는 없다. 상태는 WBS에서만 관리한다.
 
+<a id="pol-03-readiness-20261209"></a>
+
+## 2026-12-09 KST · 전체 목록·일괄 해제 계약 확인
+
+분류를 생략하는 서버 전체 목록과 `SELECTED`·`ALL` 해제 계약을 소유 소스와 테스트 Swagger에서 확인했다. [등록 공고 조회 Controller](https://github.com/mate-pjt/mate-backend/blob/e21542753978da94c7fb0bd3ebe3f44ef1d9daa8/mate-api/src/main/java/kr/co/mate/mate_api/adapter/input/web/bidnoticealert/AccountBidNoticeAlertController.kt#L100-L124) · [백엔드 재점검](../audits/2026-12-09-backend-readiness.md#backend-20261209-reopen)
+
+당시 재선정 계획은 A01의 전체/분류 정렬·페이지·건수와 A02의 선택 범위·전체 해제 확인·오류 후 재조회를 자체 요구사항 Gate에서 확정하는 것이었다. 목록·해제의 인증 계정과 실제 변경·복구 검증 계획은 DEV-04·05의 후속 범위로 뒀다. [검증 항목](../../../qa/my-bid-notice-alerts.md)
+
 <a id="pol-03-contract"></a>
 
 ## 2026-12-10 KST · A01·A02 조회와 해제 기준
