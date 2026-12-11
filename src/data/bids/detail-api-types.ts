@@ -13,6 +13,17 @@ type BooleanMetadataDto = {
   readonly availability: "PROVIDED" | "NOT_PROVIDED" | "NOT_APPLICABLE";
 };
 
+export type BidNoticeCorrectionRoundListDto = {
+  readonly items: readonly {
+    readonly bidNoticeId: number;
+    readonly bidNtceNo: string;
+    readonly bidNtceOrd: string;
+    readonly noticeChangedAt: string | null;
+    readonly noticePublishedAt: string | null;
+    readonly current: boolean;
+  }[];
+};
+
 export type BidNoticeDetailDto = {
   readonly id: number;
   readonly dataInfo?: {

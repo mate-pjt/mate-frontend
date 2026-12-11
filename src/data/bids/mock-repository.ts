@@ -54,7 +54,7 @@ export function createMockBidEntries(now: number): readonly MockBidEntry[] {
       winningCompany: closed ? "가상 낙찰회사" : null, bidRate: closed ? 88.12 : null, successfulBidAmount: closed && amount ? Math.round(amount * .8812) : null,
     };
     const bid: BidDetail = {
-      id, classificationNo: item.classificationNo ?? null, classifications: kind === "construction" ? [] : ["1", "2", "10"], noticeNumber: item.noticeNumber, title: item.title, referenceNumber: null,
+      id, sourceKey: { noticeNo: `MOCK-${id}`, round: "00" }, classificationNo: item.classificationNo ?? null, classifications: kind === "construction" ? [] : ["1", "2", "10"], noticeNumber: item.noticeNumber, title: item.title, referenceNumber: null,
       bidType: kind === "purchase" ? "goods" : kind, status: index === 15 ? "CANCELLED" : "NORMAL", changedAt: null, changeReason: null, sourceUrl: null,
       amount: { basePrice: amount, estimatedPrice: item.estimatedPrice, budget: amount, projectAmount: item.estimatedPrice === null || vatAmount === null ? null : item.estimatedPrice + vatAmount, lowerBoundRate: 87.745, priceDecisionMethod: "복수예가", pureConstructionCost: null },
       schedule: { publishedAt: iso(published), qualificationDeadlineAt: iso(close - 86400_000), bidBeginAt: iso(begin), bidCloseAt: iso(close), openAt: iso(close + 3600_000), siteExplanation },
@@ -79,6 +79,41 @@ export function createMockBidEntries(now: number): readonly MockBidEntry[] {
     };
   });
 }
+function withCorrectionHistory(fixtures: readonly MockBidEntry[]): readonly MockBidEntry[] {
+  const noticeNo = "MOCK-CORRECTION";
+  // The fixture order models the newest-first response while retaining gaps in the source rounds.
+  const rounds = new Map([
+    ["10003", "005"],
+    ["10006", "002"],
+    ["10012", "000"],
+    ["10015", "007"],
+    ["10018", "009"],
+  ]);
+  return fixtures.map((entry) => {
+    const round = rounds.get(entry.bid.id);
+    if (round === undefined) return entry;
+    const noticeNumber = `${noticeNo}-${round}`;
+    const classificationNo = round === "002" ? "7" : entry.item.classificationNo;
+    const bid: BidDetail = {
+      ...entry.bid,
+      sourceKey: { noticeNo, round },
+      noticeNumber,
+      status: round === "000" ? "CANCELLED" : round === "005" ? "MODIFIED" : entry.bid.status,
+      classifications: round === "002" ? ["7"] : entry.bid.classifications,
+      changedAt: round === "005" ? entry.item.publishedAt : null,
+      schedule: { ...entry.bid.schedule, publishedAt: round === "000" ? null : entry.bid.schedule.publishedAt },
+    };
+    return {
+      ...entry,
+      bid,
+      item: { ...entry.item, noticeNumber, classificationNo },
+      purchaseItems: round === "002" ? entry.purchaseItems.slice(0, 1).map(item => ({ ...item, classificationNo: "7" })) : entry.purchaseItems,
+      published: round !== "007",
+      deleted: round === "009",
+    };
+  });
+}
+
 function matchesAmount(amount: number | null, range: BidResultAmountFilter): boolean {
   return (range.amountMin === null || (amount !== null && amount >= range.amountMin)) &&
     (range.amountMax === null || (amount !== null && amount <= range.amountMax));
@@ -128,7 +163,7 @@ function matches(entry: MockBidEntry, query: BidListQuery, now: number, dates: B
 }
 
 export function createMockBidRepository(now: () => number = Date.now, scenario = "default", fixtures: readonly MockBidEntry[] = createMockBidEntries(now())): BidListRepository & BidDetailRepository {
-  const all = structuredClone(fixtures);
+  const all = structuredClone(scenario === "correction-rounds" ? withCorrectionHistory(fixtures) : fixtures);
   async function available() { if (scenario === "slow") await new Promise(resolve => setTimeout(resolve, 250)); if (scenario === "error") throw new Error("개발 시나리오: 입찰공고를 불러오지 못했습니다."); }
   function section<T>(name: string, data: T): DetailSection<T> { return scenario === "partial-error" || scenario === `${name}-error` ? { status: "error", data: null } : { status: "ready", data }; }
   return {
@@ -175,6 +210,28 @@ export function createMockBidRepository(now: () => number = Date.now, scenario =
         openAt: bid.schedule.openAt,
         resultAvailable: includeResult ? entry.closed : undefined,
       };
+    },
+    async getBidCorrectionRounds(query) {
+      await available();
+      const base = all.find(entry => entry.bid.id === query.id && entry.published && !entry.deleted);
+      if (!base || scenario === "empty" ||
+          base.bid.sourceKey.noticeNo !== query.sourceKey.noticeNo ||
+          (query.sourceKey.round !== null && base.bid.sourceKey.round !== query.sourceKey.round)) {
+        return { status: "error", data: null };
+      }
+
+      const items = all.flatMap(({ bid, published, deleted }) => {
+        const { noticeNo, round } = bid.sourceKey;
+        if (!published || deleted || noticeNo !== query.sourceKey.noticeNo || round === null) return [];
+        return [{
+          id: bid.id,
+          sourceKey: { noticeNo, round },
+          changedOn: bid.changedAt?.slice(0, 10) ?? null,
+          publishedOn: bid.schedule.publishedAt ? kst(Date.parse(bid.schedule.publishedAt)) : null,
+          current: bid.id === query.id,
+        }];
+      });
+      return section("correction-rounds", items);
     },
     async getBidDetail(query): Promise<BidDetailPageData | null> {
       await available();

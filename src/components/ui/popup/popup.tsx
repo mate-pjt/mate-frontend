@@ -1,10 +1,10 @@
 'use client';
 
 import Image from "next/image";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { CheckIcon, CloseIcon } from "@/components/icons";
-import { CheckboxCircle, CheckboxSquare } from "@/components/ui/checkbox";
+import { CheckboxSquare } from "@/components/ui/checkbox";
 import { Toggle } from "@/components/ui/toggle";
 
 type PopupWidth = "basic" | "sm" | "md";
@@ -335,44 +335,30 @@ function AlarmFeature({ icon, label }: { icon: string; label: string }) {
 }
 
 export type CorrectionPopupProps = React.HTMLAttributes<HTMLDivElement> & {
-    items?: Array<{ id: string; title: string; date: string }>;
-    defaultSelectedId?: string;
+    items: readonly { id: string; title: string; date: string; current?: boolean }[];
+    selectedId: string | null;
+    confirmDisabled?: boolean;
+    statusMessage?: React.ReactNode;
     onClose?: () => void;
-    selectedId?: string;
     onCancel?: () => void;
     onConfirm?: () => void;
     onSelectItem?: (id: string) => void;
 };
 
-const defaultCorrectionItems = [
-    { id: "third", title: "3차 정정 공고", date: "2026.05.27" },
-    { id: "second", title: "2차 정정 공고", date: "2026.05.24" },
-    { id: "first", title: "1차 정정 공고", date: "2026.05.22" },
-    { id: "origin", title: "최초공고", date: "2026.05.21" },
-];
-
 export function CorrectionPopup({
     className,
-    items = defaultCorrectionItems,
-    defaultSelectedId = "third",
+    items,
+    selectedId,
+    confirmDisabled,
+    statusMessage,
     onClose,
     onCancel,
     onConfirm,
     onSelectItem,
-    selectedId,
     ...props
 }: CorrectionPopupProps) {
-    const [internalSelectedId, setInternalSelectedId] = useState(defaultSelectedId);
-    const activeSelectedId = selectedId ?? internalSelectedId;
-    const hasSelection = Boolean(activeSelectedId);
-
-    function handleSelect(itemId: string) {
-        if (selectedId === undefined) {
-            setInternalSelectedId(itemId);
-        }
-
-        onSelectItem?.(itemId);
-    }
+    const groupName = useId();
+    const hasSelection = items.some(item => item.id === selectedId);
 
     return (
         <PopupShell
@@ -383,7 +369,7 @@ export function CorrectionPopup({
                         { label: "닫기", onClick: onCancel, tone: "secondary" },
                         {
                             label: "공고 확인하기",
-                            disabled: !hasSelection,
+                            disabled: !hasSelection || confirmDisabled,
                             onClick: onConfirm,
                         },
                     ]}
@@ -395,35 +381,43 @@ export function CorrectionPopup({
             <div className="flex w-full flex-col gap-2.5">
                 <PopupHeader onClose={onClose} />
                 <div className="flex w-full flex-col gap-6">
-                    <PopupTitle>{"변경되기 전,\n공고들을 모아뒀어요!"}</PopupTitle>
-                    <div className="h-[260px] overflow-hidden rounded-[12px] bg-grayscale-50 p-4">
-                        <div className="flex flex-col gap-2">
-                            {items.map((item) => (
-                                <div
-                                    className="flex h-14 w-full items-center justify-between rounded-[8px] bg-white p-4 shadow-[0_0_12px_#f1f3f5]"
-                                    key={item.id}
-                                    onClick={() => handleSelect(item.id)}
-                                    role="button"
-                                    tabIndex={0}
-                                    onKeyDown={(event) => {
-                                        if (event.key === "Enter" || event.key === " ") {
-                                            event.preventDefault();
-                                            handleSelect(item.id);
-                                        }
-                                    }}
-                                >
-                                    <div className="flex items-center gap-2">
-                                        <CheckboxCircle
-                                            active={item.id === activeSelectedId}
-                                            ariaLabel={`${item.title} 선택`}
-                                            onClick={() => handleSelect(item.id)}
+                    <PopupTitle>공고 정정 이력</PopupTitle>
+                    <div className="max-h-[260px] overflow-y-auto rounded-[12px] bg-grayscale-50 p-4">
+                        {items.length > 0 && (
+                            <fieldset className="flex min-w-0 flex-col gap-2">
+                                <legend className="sr-only">확인할 공고 차수</legend>
+                                {items.map((item) => (
+                                    <label
+                                        className="flex min-h-14 w-full cursor-pointer flex-wrap items-center justify-between gap-x-2 rounded-[8px] bg-white p-4 shadow-[0_0_12px_var(--grayscale-100)] focus-within:ring-2 focus-within:ring-primary-400"
+                                        key={item.id}
+                                    >
+                                        <input
+                                            aria-label={`${item.title}${item.current ? ", 열람 중" : ""}, ${item.date}`}
+                                            checked={item.id === selectedId}
+                                            className="peer sr-only"
+                                            name={groupName}
+                                            onChange={() => onSelectItem?.(item.id)}
+                                            type="radio"
+                                            value={item.id}
                                         />
-                                        <span className="text-grayscale-800 type-body-2">{item.title}</span>
-                                    </div>
-                                    <span className="text-grayscale-800 type-body-7">{item.date}</span>
-                                </div>
-                            ))}
-                        </div>
+                                        <span
+                                            aria-hidden
+                                            className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-grayscale-200 text-white peer-checked:bg-primary-400"
+                                        >
+                                            <CheckIcon aria-hidden className="size-3.5" focusable="false" />
+                                        </span>
+                                        <span className="min-w-0 flex-1 wrap-anywhere font-semibold text-grayscale-800 type-body-2">
+                                            {item.title}
+                                            {item.current && <span className="ml-2 font-normal text-primary-500 type-body-7">열람 중</span>}
+                                        </span>
+                                        <span className="ml-auto text-grayscale-800 type-body-7">{item.date}</span>
+                                    </label>
+                                ))}
+                            </fieldset>
+                        )}
+                        {statusMessage && (
+                            <div className={mergeClasses("text-grayscale-700 type-body-7", items.length > 0 && "mt-3")}>{statusMessage}</div>
+                        )}
                     </div>
                 </div>
             </div>

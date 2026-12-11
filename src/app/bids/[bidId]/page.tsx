@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
+import { BidCorrectionHistory } from "@/components/bids/bid-correction-history";
 import { BidDetailContent } from "@/components/bids/bid-detail-content";
-import type { BidDetailQuery } from "@/data/bids/contracts";
-import { getBidDetail } from "@/data/bids/server";
+import type { BidCorrectionRoundsQuery, BidDetailQuery } from "@/data/bids/contracts";
+import { getBidCorrectionRounds, getBidDetail } from "@/data/bids/server";
 import { createPublicPageMetadata } from "@/lib/metadata";
 
 type BidDetailPageProps = {
@@ -35,7 +37,31 @@ export default async function BidDetailPage({ params, searchParams }: BidDetailP
   const query = await readQuery(params, searchParams);
   const detail = await getBidDetail(query);
   if (!detail) notFound();
-  return <BidDetailContent data={detail} itemPage={query.itemPage} participantsPage={query.participantsPage} />;
+  const correctionQuery = { id: detail.bid.id, sourceKey: detail.bid.sourceKey };
+  return (
+    <BidDetailContent
+      correctionHistory={
+        <Suspense
+          fallback={<p className="rounded-xl bg-white p-5 text-grayscale-700 type-body-7" role="status">공개 공고 차수를 확인하고 있어요.</p>}
+          key={JSON.stringify(query)}
+        >
+          <CorrectionHistory query={correctionQuery} />
+        </Suspense>
+      }
+      data={detail}
+      itemPage={query.itemPage}
+      participantsPage={query.participantsPage}
+    />
+  );
+}
+
+async function CorrectionHistory({ query }: { query: BidCorrectionRoundsQuery }) {
+  async function reload() {
+    "use server";
+    return getBidCorrectionRounds(query);
+  }
+
+  return <BidCorrectionHistory initial={await getBidCorrectionRounds(query)} reload={reload} />;
 }
 
 async function readQuery(params: BidDetailPageProps["params"], searchParams: BidDetailPageProps["searchParams"]): Promise<BidDetailQuery> {

@@ -28,12 +28,13 @@ const resultLabels: Record<string, string> = {
 };
 
 type BidDetailContentProps = {
+  correctionHistory: React.ReactNode;
   readonly data: BidDetailPageData;
   readonly itemPage: number;
   readonly participantsPage: number;
 };
 
-export function BidDetailContent({ data, itemPage, participantsPage }: BidDetailContentProps) {
+export function BidDetailContent({ correctionHistory, data, itemPage, participantsPage }: BidDetailContentProps) {
   const { bid } = data;
   const { siteExplanation } = bid.schedule;
   const siteExplanationDate = siteExplanation.availability === "provided"
@@ -104,6 +105,8 @@ export function BidDetailContent({ data, itemPage, participantsPage }: BidDetail
                 ) : null}
               </section>
             ) : null}
+
+            {correctionHistory}
 
             {data.results.status === "ready" && data.results.data.length > 0 ? (
               <ResultCard bid={bid} itemPage={itemPage} participants={data.participants} participantsPage={participantsPage} podium={data.podium} results={data.results.data} selectedResult={selectedResult} />

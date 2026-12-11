@@ -1,6 +1,6 @@
 import type { BidKind } from "@/types/bid";
 import type { BidListItem } from "@/types/bid-list";
-import type { BidDetail, BidDetailPageData } from "@/types/bid-detail";
+import type { BidCorrectionRound, BidDetail, BidDetailPageData, DetailSection } from "@/types/bid-detail";
 import type { PersonalFilterValues } from "@/features/bid-notice-filters/model";
 
 export type BidView = "all" | "closing" | "result" | "recommended";
@@ -82,7 +82,10 @@ export type BidNoticeCardDetails = Pick<BidDetail, "id" | "noticeNumber" | "titl
   readonly resultAvailable?: boolean;
 };
 
+export type BidCorrectionRoundsQuery = Pick<BidDetail, "id" | "sourceKey">;
+
 export interface BidDetailRepository {
+  getBidCorrectionRounds(query: BidCorrectionRoundsQuery, signal?: AbortSignal): Promise<DetailSection<readonly BidCorrectionRound[]>>;
   getBidDetail(query: BidDetailQuery): Promise<BidDetailPageData | null>;
   getBidNoticeCardDetails(id: string, includeResult: boolean): Promise<BidNoticeCardDetails | null>;
 }

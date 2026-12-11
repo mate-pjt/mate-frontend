@@ -1,5 +1,6 @@
 import type {
   BidAttachment,
+  BidCorrectionRound,
   BidDetail,
   BidParticipantPage,
   BidPurchaseSection,
@@ -8,9 +9,10 @@ import type {
 } from "@/types/bid-detail";
 import { isCalendarDate } from "@/features/bid-notice-filters/date-filter";
 
-import type { BidNoticeCardDetails } from "./contracts";
+import type { BidCorrectionRoundsQuery, BidNoticeCardDetails } from "./contracts";
 import type {
   BidNoticeAttachmentListDto,
+  BidNoticeCorrectionRoundListDto,
   BidNoticeDetailDto,
   BidNoticePurchaseItemDto,
   BidNoticeResultsDto,
@@ -58,8 +60,48 @@ export function mapBidNoticeCardDetails(data: BidNoticeDetailDto): BidNoticeCard
   };
 }
 
+export function mapBidCorrectionRounds(
+  data: BidNoticeCorrectionRoundListDto,
+  { id, sourceKey }: BidCorrectionRoundsQuery,
+): readonly BidCorrectionRound[] {
+  const invalid = () => new Error("공고 차수 응답 형식이 올바르지 않습니다.");
+  if (!Array.isArray(data?.items)) throw invalid();
+
+  const noticeIds = new Set<string>();
+  const rounds = new Set<string>();
+  const items = data.items.map((item) => {
+    if (!validId(item?.bidNoticeId) ||
+        item.bidNtceNo !== sourceKey.noticeNo ||
+        typeof item.bidNtceOrd !== "string" ||
+        item.current !== (String(item.bidNoticeId) === id)) throw invalid();
+
+    const itemId = String(item.bidNoticeId);
+    if (noticeIds.has(itemId) || rounds.has(item.bidNtceOrd) ||
+        (item.current && sourceKey.round !== null && item.bidNtceOrd !== sourceKey.round)) throw invalid();
+    noticeIds.add(itemId);
+    rounds.add(item.bidNtceOrd);
+
+    return {
+      id: itemId,
+      sourceKey: { noticeNo: item.bidNtceNo, round: item.bidNtceOrd },
+      changedOn: correctionDate(item.noticeChangedAt),
+      publishedOn: correctionDate(item.noticePublishedAt),
+      current: item.current,
+    };
+  });
+  if (items.length > 0 && !noticeIds.has(id)) throw invalid();
+  return items;
+}
+
+function correctionDate(value: string | null): string | null {
+  if (value === null) return null;
+  const date = formatSupplementalDate(value, false);
+  if (!date) throw new Error("공고 차수 날짜 응답 형식이 올바르지 않습니다.");
+  return date;
+}
+
 export function mapBidDetail(data: BidNoticeDetailDto): BidDetail {
-  if (!validId(data?.id) || !data.sourceKey?.bidNtceNo || !data.header?.noticeName || !data.classificationContext) {
+  if (!validId(data?.id) || typeof data.sourceKey?.bidNtceNo !== "string" || !data.sourceKey.bidNtceNo || !data.header?.noticeName || !data.classificationContext) {
     throw new Error("입찰공고 상세 응답 형식이 올바르지 않습니다.");
   }
 
@@ -71,6 +113,10 @@ export function mapBidDetail(data: BidNoticeDetailDto): BidDetail {
     id: String(data.id),
     classificationNo: data.classificationContext.selectedBidClsfcNo,
     classifications: data.classificationContext.classifications.map((item) => item.bidClsfcNo),
+    sourceKey: {
+      noticeNo: data.sourceKey.bidNtceNo,
+      round: typeof data.sourceKey.bidNtceOrd === "string" ? data.sourceKey.bidNtceOrd : null,
+    },
     noticeNumber: data.sourceKey.bidNtceOrd
       ? `${data.sourceKey.bidNtceNo}-${data.sourceKey.bidNtceOrd}`
       : data.sourceKey.bidNtceNo,
