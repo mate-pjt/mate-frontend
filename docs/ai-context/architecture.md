@@ -172,7 +172,7 @@ Confirmed:
 - 가입 화면의 서비스 이용약관과 개인정보 처리방침은 `/auth/legal/terms`와 `/auth/legal/privacy`에서 사용자 승인 Google 문서 주소로 이동한다. 신규 가입은 서버가 반환한 두 필수 동의의 `code`·`version`을 제출한다. 기존 테스트 계정의 이관·재동의는 제외한다. [POL-01 정책](../development/figma-v01/tasks/POL-01.md#pol-01-approved-policy) · [DEV-01 URL 승인 범위](../development/figma-v01/tasks/DEV-01.md#dev-01-20261126-link-release)
 - 홈 전용 `HomeFooter`는 가입 화면과 같은 두 공개 약관 경로를 새 탭으로 열고, FAQ는 기존 정적 `/qna`로 이동한다. 승인된 고객문의 이메일·운영시간은 텍스트로 표시한다. 768px 미만에서 홈 상단 이동 링크는 푸터 콘텐츠 뒤에 배치한다. [DEV-02 설계](../development/figma-v01/tasks/DEV-02.md#dev-02-brief) · [홈 QA](../qa/home.md#dev-02-home-footer-qa)
 - [DEV-57 결정/검증](../development/figma-v01/tasks/DEV-57.md#dev-57-brief)에 따라 auth 폭은 로그인420/가입·검색·초대640/시작692px를 구분한다. 시작 인사는 인증 응답의 nullable nickname만 사용하고 null/누락/공백은 일반 인사, loading/error는 별도 상태로 표시한다. 가입 날짜는 별도 DatePicker를 사용한다. 공통 헤더 이름(DEV-56), 소속 용어·약관 정책과 실제 QA 차단은 별개다.
-- 회사 등록의 시공능력평가액·대표면허·3종 인증 직접 수정은 가입 전 API가 없어 준비 중 비활성이다.
+- 회사 등록 화면의 시공능력평가액·대표면허·기업 인증 3종 직접 수정은 비활성이다. 개발 OpenAPI의 두 등록 요청은 공개 실적 조회 실패용 `manualProfile`을 제공한다. 기존 조회값 보정과 대표면허 단독 저장에 필요한 계약 차이는 [DEV-44 대조 기록](../development/figma-v01/tasks/DEV-44.md#dev-44-contract-20261211)에 있다.
 - 모든 실제 브라우저 API 통합 검증은 `docs/qa/README.md`와 기능별 펀치리스트에 기록하고 환경 준비 후 수행한다.
 
 - 초대 수락 완료의 CTA는 POL-15에 따라 최신 회사·활성 소속과 조회 leaf를 최초 표시 및 클릭 때 확인한다. `/my/team`, `/my/company`, `/bids`와 읽기 재시도를 표시한다. 계정·페이지 전환은 이전 완료 문맥을 폐기하며 목적지 route의 보호 검사는 계속 적용된다. [DEV-33](../development/figma-v01/tasks/DEV-33.md#dev-33-brief)

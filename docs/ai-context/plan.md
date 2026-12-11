@@ -436,3 +436,7 @@ DEV-08 범위의 나의 회사 조회를 연결했다. 회사 정보 조회 권�
 ## 2026-12-11 KST · DEV-37 회사 통합 거절
 
 개시된 회사 간 검토의 명시 거절과 원본 회사의 사유·이의제기 안내를 연결했다. [로컬 QA](../qa/company-merge.md#dev-37-local-qa)에서 자동 검증과 목업·HTTP 대역, 공유 환경이 필요한 실제 검증을 각각 확인할 수 있다. 현재 상태와 다음 첫 행동은 [WBS](../development/figma-v01/README.md)에 둔다.
+
+## 2026-12-11 KST · DEV-44 가입 수기 저장 계약 대조
+
+두 가입 경로의 개발 수기 저장 계약을 POL-21과 대조했다. 조회 성공값 보정, 금액 없이 대표면허만 저장하는 경우, 백엔드 main과 개발 명세의 차이 및 QA 재개 조건을 기록했다. 현재 작업·다음 작업·상태는 WBS가 관리한다. [계약 대조](../development/figma-v01/tasks/DEV-44.md#dev-44-contract-20261211) · [O09 사례별 근거](../qa/auth.md#dev-44-contract-qa) · [WBS](../development/figma-v01/README.md)
