@@ -8,14 +8,16 @@ import { Button } from "@/components/ui/button";
 import { CheckboxSquare } from "@/components/ui/checkbox";
 import { Pagination } from "@/components/ui/pagination";
 import { canSubmitCompanyMerge, companyMergeRepresentativeCandidates, companyMergeSelectedMembers } from "@/data/company/contracts";
-import type { CompanyMergeCase, CompanyMergeMember, CompanyMergeMemberSelection, CompanyMergeReview, CompanyMergeReviewAction, CompanyMergeReviewOptions } from "@/data/company/contracts";
+import type { CompanyMergeAction, CompanyMergeCase, CompanyMergeMember, CompanyMergeMemberSelection, CompanyMergeReview, CompanyMergeReviewAction, CompanyMergeReviewOptions } from "@/data/company/contracts";
 import type { CompanyMergeSnapshot } from "@/features/company/company-merge";
 import { teamRoleLabel } from "@/features/company/team";
+import { CompanyMergeFinalReview } from "./company-merge-finalization";
 import { CompanyMergeMemberDialog } from "./company-merge-member-dialog";
 
 const pageSize = 20;
 const memberState = { PENDING: "대기", APPROVED: "승인", REJECTED: "제외" };
 const settingsState = { PENDING: "검토 대기", TRANSFER: "이전 선택", SKIP: "건너뛰기 선택", NOT_APPLICABLE: "해당 없음" };
+type ReviewStep = "members" | "company" | "finalization";
 
 function Step({ icon, label, current, complete, disabled, onClick }: {
   icon: string; label: string; current?: boolean; complete?: boolean; disabled?: boolean; onClick?: () => void;
@@ -85,7 +87,7 @@ function MemberDecision({ member }: { member: CompanyMergeMember }) {
 export function CompanyMergeReviewView({ snapshot, review, pending, loadOptions, onReload, onSubmit }: {
   snapshot: CompanyMergeSnapshot; review: CompanyMergeReview; pending: boolean;
   loadOptions: (signal: AbortSignal) => Promise<CompanyMergeReviewOptions>;
-  onReload: () => void; onSubmit: (action: CompanyMergeReviewAction) => void;
+  onReload: () => void; onSubmit: (action: CompanyMergeReviewAction | { kind: "finalize" }) => void;
 }) {
   const params = useSearchParams();
   const [selection, setSelection] = useState<number[]>([]);
@@ -95,12 +97,15 @@ export function CompanyMergeReviewView({ snapshot, review, pending, loadOptions,
   const heading = useRef<HTMLHeadingElement>(null);
   const focusStep = useRef(false);
   const { value, actor } = snapshot;
-  const allowed = (kind: CompanyMergeReviewAction["kind"]) => canSubmitCompanyMerge(value, actor.companyId, actor.permissionCodes, kind);
+  const allowed = (kind: CompanyMergeAction["kind"]) => canSubmitCompanyMerge(value, actor.companyId, actor.permissionCodes, kind);
   const canReview = allowed("members");
   const membersReady = review.members.every(member => member.decision !== "PENDING");
   const settingsReady = review.settingsDecision !== "PENDING";
   const allReviewed = membersReady && settingsReady && review.representativeApproval !== "REQUIRED";
-  const companyStep = membersReady && params.get("step") === "company";
+  const canFinalize = allowed("finalize");
+  const requestedStep = params.get("step");
+  const step: ReviewStep = canFinalize && requestedStep === "finalization" ? "finalization"
+    : membersReady && (requestedStep === "company" || requestedStep === "finalization") ? "company" : "members";
   const totalPages = Math.ceil(review.members.length / pageSize);
   const groups = new Map(review.members.map(member => [member.sourcePositionId, member.sourcePositionName]));
   const targets = dialog ? companyMergeSelectedMembers(review.members, dialog) : [];
@@ -117,12 +122,13 @@ export function CompanyMergeReviewView({ snapshot, review, pending, loadOptions,
       focusStep.current = false;
       heading.current?.focus();
     }
-  }, [companyStep]);
+  }, [step]);
 
-  function navigateStep(step: "members" | "company") {
+  function navigateStep(nextStep: ReviewStep) {
+    if (nextStep === step) return;
     const url = new URL(window.location.href);
-    if (step === "company") url.searchParams.set("step", "company");
-    else url.searchParams.delete("step");
+    if (nextStep === "members") url.searchParams.delete("step");
+    else url.searchParams.set("step", nextStep);
     focusStep.current = true;
     window.history.pushState(null, "", url);
   }
@@ -134,16 +140,23 @@ export function CompanyMergeReviewView({ snapshot, review, pending, loadOptions,
       <p className="mt-2 type-heading-10 text-grayscale-600">팀원의 직급과 권한을 확인하고 회사 정보 이전 여부를 선택해 주세요.</p>
     </div>
     <nav aria-label="통합 검토 단계" className="mb-6 flex flex-wrap gap-2">
-      <Step icon="merge-review-team" label="기존 팀원" current={!companyStep} complete={membersReady}
-        disabled={pending} onClick={() => { if (companyStep) navigateStep("members"); }} />
-      <Step icon="merge-review-company" label="회사 정보" current={companyStep} complete={settingsReady}
-        disabled={!membersReady || pending} onClick={() => { if (!companyStep) navigateStep("company"); }} />
-      <Step icon="merge-review-finish" label="회사 통합" disabled />
+      <Step icon="merge-review-team" label="기존 팀원" current={step === "members"} complete={membersReady}
+        disabled={pending} onClick={() => navigateStep("members")} />
+      <Step icon="merge-review-company" label="회사 정보" current={step === "company"} complete={settingsReady}
+        disabled={!membersReady || pending} onClick={() => navigateStep("company")} />
+      <Step icon="merge-review-finish" label="회사 통합" current={step === "finalization"} complete={canFinalize}
+        disabled={!canFinalize || pending} onClick={() => navigateStep("finalization")} />
     </nav>
-    {companyStep ? <>
+    {step === "finalization" ? <CompanyMergeFinalReview value={value} review={review} pending={pending}
+      onFinalize={() => onSubmit({ kind: "finalize" })} onBack={() => navigateStep("company")} />
+    : step === "company" ? <>
       <CompanySettings review={review} pending={pending} canDecide={allowed("settings")} onSubmit={onSubmit} />
       {settingsReady && <RepresentativeApproval review={review} type={value.type} pending={pending} canApprove={allowed("representative-approval")} onSubmit={onSubmit} />}
-      <Button className="mt-5" variant="text_gray" size="xs" disabled={pending} onClick={() => navigateStep("members")}>기존 팀원으로 돌아가기</Button>
+      <div className="mt-5 flex flex-wrap justify-between gap-2">
+        <Button variant="text_gray" size="xs" disabled={pending} onClick={() => navigateStep("members")}>기존 팀원으로 돌아가기</Button>
+        {canFinalize && <Button disabled={pending} onClick={() => navigateStep("finalization")}>통합 내용 확인하기</Button>}
+        {allReviewed && !canFinalize && <p role="status" className="self-center type-body-7 text-grayscale-700">현재 상태나 권한으로 통합을 확정할 수 없어요.</p>}
+      </div>
     </> : <>
       {review.members.length ? <div className="overflow-x-auto">
         <table aria-label="통합 검토 대상 팀원" className="w-full min-w-[590px] border-separate border-spacing-y-0 type-body-7 text-grayscale-800">
@@ -197,10 +210,10 @@ export function CompanyMergeReviewView({ snapshot, review, pending, loadOptions,
       </div>
     </>}
     <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-      {allReviewed && <p role="status" className="type-body-6 text-primary">팀원과 회사 정보 검토를 마쳤어요.</p>}
+      {allReviewed && step !== "finalization" && <p role="status" className="type-body-6 text-primary">팀원과 회사 정보 검토를 마쳤어요.</p>}
       <Button onClick={onReload} className="ml-auto" variant="text_gray" size="xs" disabled={pending}>상태 다시 확인</Button>
     </div>
-    {dialog && !companyStep && targets.length > 0 && canReview && <CompanyMergeMemberDialog review={review} targets={targets} selection={dialog}
+    {dialog && step === "members" && targets.length > 0 && canReview && <CompanyMergeMemberDialog review={review} targets={targets} selection={dialog}
       pending={pending} permissions={actor.permissionCodes} loadOptions={loadOptions} onClose={() => setDialog(null)} onSubmit={onSubmit} />}
   </>;
 }

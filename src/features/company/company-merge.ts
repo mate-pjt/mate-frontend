@@ -6,7 +6,9 @@ import type { AuthAccess } from "@/data/shared/http";
 
 type Repository = CompanyMergeRepository & Pick<CompanyTeamRepository, "getCompanyTeamContext" | "getCurrentCompanyPermissions" | "getCompanyPermissionCatalog">
   & Pick<CompanyTeamManagementRepository, "getCompanyTeamPositions">;
-export type CompanyMergeSnapshot = { status: "case"; value: CompanyMergeCase; actor: CurrentCompanyPermissions };
+export type CompanyMergeSnapshot = {
+  status: "case"; value: CompanyMergeCase; actor: CurrentCompanyPermissions; sessionWarning?: boolean;
+};
 export type CompanyMergeView = CompanyMergeSnapshot | { status: "no-company" | "empty" | "unavailable" };
 export type CompanyMergeReference = { caseId: number; companyId: number; membershipId: number; sourceId: number; verifiedId: number; revision: number };
 
@@ -122,14 +124,42 @@ function matchesReceipt(value: CompanyMergeCase, action: Exclude<CompanyMergeAct
     case "propose": return value.proposal !== null && value.proposal.message === action.message;
     case "accept": return value.proposalResponse?.decision === "ACCEPT" && value.reviewOpening !== null;
     case "decline": return value.proposalResponse?.decision === "DECLINE" && value.proposalResponse.reason === action.reason;
+    case "finalize": return value.status === "FINALIZED" && value.finalizedAt !== null && value.finalizedMemberCount !== null;
   }
+}
+
+export async function readCompanyMergeFinalization(access: AuthAccess, signal: AbortSignal, isCurrent: () => boolean,
+  reference: CompanyMergeReference, repository: Repository = company): Promise<CompanyMergeSnapshot> {
+  const scoped = scopedAccess(access, signal, isCurrent);
+  scoped.assertRequestScope();
+  if (reference.companyId !== reference.verifiedId) changed();
+  const value = await repository.getCompanyMergeCase(scoped, reference.companyId, reference.caseId, signal);
+  scoped.assertRequestScope();
+  if (!matches(value, reference) || value.revision < reference.revision || !matchesReceipt(value, { kind: "finalize" })) {
+    throw new CompanyMergeUnconfirmed();
+  }
+  // The API refreshes the session here. The mock only reads its own account's company.
+  const context = await repository.getCompanyTeamContext(scoped, signal).catch((error: unknown) => {
+    scoped.assertRequestScope();
+    if (error instanceof ApiError && (error.status === 401 || error.status === 403)) throw error;
+    return null;
+  });
+  scoped.assertRequestScope();
+  if (context && context.companyId !== reference.companyId) changed();
+  const actor = await repository.getCurrentCompanyPermissions(scoped, reference.companyId, signal);
+  scoped.assertRequestScope();
+  if (actor.companyId !== reference.companyId || actor.membershipId !== reference.membershipId) changed();
+  if (!actor.permissionCodes.includes("COMPANY_MERGE_REVIEW")) {
+    throw new ApiError(403, "MERGE_READ_FORBIDDEN", "현재 회사의 통합 검토 권한을 확인해 주세요.");
+  }
+  return { status: "case", value, actor, ...(context === null ? { sessionWarning: true } : {}) };
 }
 
 export async function submitCurrentCompanyMerge(access: AuthAccess, signal: AbortSignal, isCurrent: () => boolean,
   reference: CompanyMergeReference, input: CompanyMergeAction, repository: Repository = company): Promise<CompanyMergeSnapshot> {
   const action = normalizeCompanyMergeAction(input);
   const scoped = scopedAccess(access, signal, isCurrent);
-  const latest = await loadCompanyMerge(scoped, signal, isCurrent, undefined, repository);
+  const latest = await loadCompanyMerge(scoped, signal, isCurrent, action.kind === "finalize" ? reference : undefined, repository);
   if (latest.status !== "case" || !matches(latest.value, reference) || latest.value.revision !== reference.revision
     || latest.actor.companyId !== reference.companyId || latest.actor.membershipId !== reference.membershipId) changed();
   if (!canSubmitCompanyMerge(latest.value, latest.actor.companyId, latest.actor.permissionCodes, action.kind)) {
@@ -145,6 +175,11 @@ export async function submitCurrentCompanyMerge(access: AuthAccess, signal: Abor
       if (value.revision !== reference.revision + 1 || !matchesReviewReceipt(value, action, planned)
         || !sameActor(latest.actor, await readActor(repository, scoped, signal))) throw new CompanyMergeUnconfirmed();
     } else if (!matchesReceipt(value, action)) throw new CompanyMergeUnconfirmed();
+    if (action.kind === "finalize") {
+      const completion = await readCompanyMergeFinalization(scoped, signal, isCurrent, { ...reference, revision: value.revision }, repository);
+      if (completion.value.finalizedMemberCount !== value.finalizedMemberCount) throw new CompanyMergeUnconfirmed();
+      return completion;
+    }
     return { status: "case", value, actor: latest.actor };
   } catch (error) {
     if (error instanceof ApiError && (error.status === 0 || error.status === 404 || error.status === 408 || error.status >= 500 || (error.status >= 200 && error.status < 300))) {

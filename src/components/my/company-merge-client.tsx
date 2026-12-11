@@ -8,15 +8,16 @@ import { showToast } from "@/components/ui/toast";
 import type { CompanyMergeAction } from "@/data/company/contracts";
 import { ApiError } from "@/data/shared/errors";
 import { useAuthSession } from "@/features/auth/session";
-import { CompanyMergeUnconfirmed, companyMergeReference, loadCompanyMerge, loadCompanyMergeReviewOptions, submitCurrentCompanyMerge } from "@/features/company/company-merge";
-import type { CompanyMergeReference, CompanyMergeView } from "@/features/company/company-merge";
+import { CompanyMergeUnconfirmed, companyMergeReference, loadCompanyMerge, loadCompanyMergeReviewOptions, readCompanyMergeFinalization, submitCurrentCompanyMerge } from "@/features/company/company-merge";
+import type { CompanyMergeReference, CompanyMergeSnapshot, CompanyMergeView } from "@/features/company/company-merge";
 import { CompanyMergeCaseView } from "./company-merge-case";
 import { CompanyMergeDialog, type MergeDialogIntent } from "./company-merge-dialog";
+import { CompanyMergeCompletion } from "./company-merge-finalization";
 import { CompanyMergeReviewView } from "./company-merge-review";
 import { MySideMenu } from "./my-side-menu";
 
 const path = "/my/company-merge";
-const receipts: Record<CompanyMergeAction["kind"], string> = {
+const receipts: Record<Exclude<CompanyMergeAction["kind"], "finalize">, string> = {
   request: "검토 신청을 보냈어요!", propose: "최초 통합 제안을 보냈어요!", accept: "통합 제안을 수락했어요!", decline: "통합 제안을 거절했어요.",
   members: "팀원 검토 결정을 저장했어요.", settings: "회사 정보 검토 결정을 저장했어요.", "representative-approval": "대표자 승인을 저장했어요.",
 };
@@ -24,15 +25,22 @@ const errors = {
   login: "다시 로그인하고 통합 요청을 확인해 주세요.",
   access: "이 통합 사건을 확인하거나 처리할 권한이 없어요.",
   conflict: "회사나 통합 요청의 상태가 바뀌었어요. 최신 상태를 확인해 주세요.",
+  lastAdmin: "활성 관리자가 한 명 이상 남아야 통합할 수 있어요. 최신 상태를 다시 확인해 주세요.",
   unconfirmed: "처리 결과를 확인하지 못했어요. 같은 통합 사건의 상태를 다시 조회해 주세요.",
   lookup: "통합 요청을 확인하지 못했어요. 다시 조회해 주세요.",
 };
 type Screen = { status: "loading" } | { status: "ready"; view: CompanyMergeView } | { status: "error"; kind: keyof typeof errors };
 
+function canShowCompletion({ value, actor }: CompanyMergeSnapshot) {
+  return value.status === "FINALIZED" && value.finalizedMemberCount !== null
+    && actor.companyId === value.verified.id && actor.permissionCodes.includes("COMPANY_MERGE_REVIEW");
+}
+
 function screenError(error: unknown, unconfirmed: boolean): Screen {
   if (error instanceof ApiError && error.status === 401) return { status: "error", kind: "login" };
   if (unconfirmed || error instanceof CompanyMergeUnconfirmed) return { status: "error", kind: "unconfirmed" };
   if (error instanceof ApiError && (error.status === 403 || error.status === 404)) return { status: "error", kind: "access" };
+  if (error instanceof ApiError && error.status === 409 && error.code === "CM006") return { status: "error", kind: "lastAdmin" };
   if (error instanceof ApiError && error.status === 409) return { status: "error", kind: "conflict" };
   return { status: "error", kind: "lookup" };
 }
@@ -108,7 +116,8 @@ function AuthenticatedMerge() {
   const [notice, setNotice] = useState<string | null>(null);
   const active = useRef<AbortController | null>(null);
   const reference = useRef<CompanyMergeReference | undefined>(undefined);
-  const unconfirmed = useRef(false);
+  const unconfirmed = useRef<CompanyMergeAction["kind"] | null>(null);
+  const finalized = useRef(false);
   const dismissReceipt = useRef<(() => void) | null>(null);
   const content = useRef<HTMLElement>(null);
   const restoreFocus = useRef(false);
@@ -128,7 +137,8 @@ function AuthenticatedMerge() {
     conceal();
     if (!exact) {
       reference.current = undefined;
-      unconfirmed.current = false;
+      unconfirmed.current = null;
+      finalized.current = false;
     }
     const controller = new AbortController();
     const saved = reference.current;
@@ -137,16 +147,24 @@ function AuthenticatedMerge() {
     active.current = controller;
     const current = () => account !== null && account === getAccountKey() && epoch === getSessionEpoch() && !controller.signal.aborted;
     try {
-      const view = await loadCompanyMerge({ getAccessToken, getAccountKey, refresh }, controller.signal, current, saved);
+      const access = { getAccessToken, getAccountKey, refresh };
+      const view = finalized.current && saved
+        ? await readCompanyMergeFinalization(access, controller.signal, current, saved)
+        : await loadCompanyMerge(access, controller.signal, current, saved);
       if (!current()) return;
       restoreFocus.current = focus;
       if (view.status === "case") {
+        if (unconfirmed.current === "finalize" && view.value.status === "FINALIZED"
+          && (view.value.finalizedMemberCount === null || (saved && view.value.revision <= saved.revision))) {
+          throw new CompanyMergeUnconfirmed();
+        }
         reference.current = companyMergeReference(view);
         if (unconfirmed.current) setNotice("같은 통합 사건의 최신 상태를 확인했어요.");
-        unconfirmed.current = false;
+        unconfirmed.current = null;
+        finalized.current = canShowCompletion(view);
       } else if (unconfirmed.current) {
         setScreen({ status: "error", kind: "unconfirmed" });
-        setCanReadCurrent(true);
+        setCanReadCurrent(unconfirmed.current !== "finalize");
         return;
       } else reference.current = undefined;
       setCanReadCurrent(false);
@@ -154,8 +172,8 @@ function AuthenticatedMerge() {
     } catch (error) {
       if (current()) {
         restoreFocus.current = focus;
-        setCanReadCurrent(saved !== undefined);
-        setScreen(screenError(error, unconfirmed.current));
+        setCanReadCurrent(saved !== undefined && unconfirmed.current !== "finalize");
+        setScreen(screenError(error, unconfirmed.current !== null));
       }
     } finally { if (active.current === controller) active.current = null; }
   }, [conceal, getAccessToken, getAccountKey, getSessionEpoch, refresh]);
@@ -200,23 +218,24 @@ function AuthenticatedMerge() {
     const current = () => account !== null && account === getAccountKey() && epoch === getSessionEpoch() && !controller.signal.aborted;
     active.current = controller;
     reference.current = saved;
-    unconfirmed.current = true;
+    unconfirmed.current = action.kind;
     setPending(true);
     setNotice(null);
     try {
       const view = await submitCurrentCompanyMerge({ getAccessToken, getAccountKey, refresh }, controller.signal, current, saved, action);
       if (!current()) return;
       reference.current = companyMergeReference(view);
-      unconfirmed.current = false;
+      unconfirmed.current = null;
+      finalized.current = action.kind === "finalize";
       restoreFocus.current = true;
       setScreen({ status: "ready", view });
-      dismissReceipt.current = showToast(receipts[action.kind]);
+      if (action.kind !== "finalize") dismissReceipt.current = showToast(receipts[action.kind]);
     } catch (error) {
       if (!current()) return;
-      unconfirmed.current = error instanceof CompanyMergeUnconfirmed;
+      unconfirmed.current = error instanceof CompanyMergeUnconfirmed ? action.kind : null;
       restoreFocus.current = true;
-      setCanReadCurrent(true);
-      setScreen(screenError(error, unconfirmed.current));
+      setCanReadCurrent(unconfirmed.current !== "finalize");
+      setScreen(screenError(error, unconfirmed.current !== null));
     } finally {
       if (active.current === controller) {
         active.current = null;
@@ -226,7 +245,7 @@ function AuthenticatedMerge() {
   }
 
   function logoutChange(started: boolean) {
-    if (started) { reference.current = undefined; unconfirmed.current = false; conceal(); }
+    if (started) { reference.current = undefined; unconfirmed.current = null; finalized.current = false; conceal(); }
     else if (getAccountKey() !== null) void reload(false, true);
   }
   const readAgain = () => void reload(true, true);
@@ -240,7 +259,8 @@ function AuthenticatedMerge() {
       </>}
     </MergeMessage>}
     {screen.status === "ready" && (screen.view.status === "case"
-      ? screen.view.value.review ? <Suspense fallback={<MergeMessage title="통합 검토 화면을 열고 있어요." />}>
+      ? canShowCompletion(screen.view) ? <CompanyMergeCompletion snapshot={screen.view} onReload={readAgain} />
+        : screen.view.value.review ? <Suspense fallback={<MergeMessage title="통합 검토 화면을 열고 있어요." />}>
         <CompanyMergeReviewView key={`${screen.view.value.caseId}:${screen.view.value.revision}`} snapshot={screen.view} review={screen.view.value.review}
           pending={pending} loadOptions={reviewOptions} onReload={readAgain} onSubmit={action => void submit(action)} />
       </Suspense> : <CompanyMergeCaseView key={`${screen.view.value.caseId}:${screen.view.value.revision}`} snapshot={screen.view} onOpen={setDialog} onReload={readAgain} />
