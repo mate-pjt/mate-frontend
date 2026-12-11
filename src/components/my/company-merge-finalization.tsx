@@ -13,8 +13,8 @@ function transferSummary(review: CompanyMergeReview) {
   return `업종 ${settings.userConfirmedIndustryCount}개, 시공능력 ${settings.manualCapabilityCount}건, 기업 인증 ${settings.manualCertificationCount}건, 공고 선호 ${settings.hasBidNoticePreference ? "있음" : "없음"}`;
 }
 
-export function CompanyMergeFinalReview({ value, review, pending, onFinalize, onBack }: {
-  value: CompanyMergeCase; review: CompanyMergeReview; pending: boolean; onFinalize: () => void; onBack: () => void;
+export function CompanyMergeFinalReview({ value, review, pending, onFinalize, onBack, onReject }: {
+  value: CompanyMergeCase; review: CompanyMergeReview; pending: boolean; onFinalize: () => void; onBack: () => void; onReject?: () => void;
 }) {
   const approved = review.members.filter(member => member.decision === "APPROVED");
   const excluded = review.members.length - approved.length;
@@ -53,6 +53,7 @@ export function CompanyMergeFinalReview({ value, review, pending, onFinalize, on
       <Button className="min-h-12 w-full" disabled={pending} onClick={onFinalize}>
         {pending ? "통합 결과 확인 중…" : inPlace ? "검토 결과 반영하기" : "검토 결과대로 통합하기"}
       </Button>
+      {onReject && <Button disabled={pending} variant="text_gray" className="underline" onClick={onReject}>통합 요청 거절하기</Button>}
       <Button disabled={pending} variant="text_gray" size="xs" onClick={onBack}>회사 정보 다시 보기</Button>
     </div>
   </section>;

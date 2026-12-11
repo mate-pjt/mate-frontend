@@ -9,7 +9,7 @@ export { companyProfilePhotoMaxBytes } from "./company-profile-photo-contracts";
 export type * from "./company-profile-photo-contracts";
 export type * from "./company-profile-contracts";
 export type * from "./company-merge-contracts";
-export { canSubmitCompanyMerge, isCompanyMergeReviewAction, normalizeCompanyMergeAction } from "./company-merge-input";
+export { canSubmitCompanyMerge, companyMergeRejectionReasonLimit, isCompanyMergeReviewAction, normalizeCompanyMergeAction } from "./company-merge-input";
 export { companyMergeRepresentativeCandidates, companyMergeSelectedMembers, defaultCompanyMergeDraft, planCompanyMergeMemberDecision } from "./company-merge-review";
 export type { CompanyMergeReviewOptions } from "./company-merge-review";
 export type * from "./team-membership-request-contracts";

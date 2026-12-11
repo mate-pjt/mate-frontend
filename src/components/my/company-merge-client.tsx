@@ -19,6 +19,7 @@ import { MySideMenu } from "./my-side-menu";
 const path = "/my/company-merge";
 const receipts: Record<Exclude<CompanyMergeAction["kind"], "finalize">, string> = {
   request: "검토 신청을 보냈어요!", propose: "최초 통합 제안을 보냈어요!", accept: "통합 제안을 수락했어요!", decline: "통합 제안을 거절했어요.",
+  reject: "통합 요청을 거절했어요!",
   members: "팀원 검토 결정을 저장했어요.", settings: "회사 정보 검토 결정을 저장했어요.", "representative-approval": "대표자 승인을 저장했어요.",
 };
 const errors = {
@@ -34,6 +35,10 @@ type Screen = { status: "loading" } | { status: "ready"; view: CompanyMergeView 
 function canShowCompletion({ value, actor }: CompanyMergeSnapshot) {
   return value.status === "FINALIZED" && value.finalizedMemberCount !== null
     && actor.companyId === value.verified.id && actor.permissionCodes.includes("COMPANY_MERGE_REVIEW");
+}
+
+function needsExactResult(kind: CompanyMergeAction["kind"] | null) {
+  return kind === "finalize" || kind === "reject";
 }
 
 function screenError(error: unknown, unconfirmed: boolean): Screen {
@@ -118,6 +123,7 @@ function AuthenticatedMerge() {
   const reference = useRef<CompanyMergeReference | undefined>(undefined);
   const unconfirmed = useRef<CompanyMergeAction["kind"] | null>(null);
   const finalized = useRef(false);
+  const checkedAppealDeadline = useRef<string | null>(null);
   const dismissReceipt = useRef<(() => void) | null>(null);
   const content = useRef<HTMLElement>(null);
   const restoreFocus = useRef(false);
@@ -164,7 +170,7 @@ function AuthenticatedMerge() {
         finalized.current = canShowCompletion(view);
       } else if (unconfirmed.current) {
         setScreen({ status: "error", kind: "unconfirmed" });
-        setCanReadCurrent(unconfirmed.current !== "finalize");
+        setCanReadCurrent(!needsExactResult(unconfirmed.current));
         return;
       } else reference.current = undefined;
       setCanReadCurrent(false);
@@ -172,7 +178,7 @@ function AuthenticatedMerge() {
     } catch (error) {
       if (current()) {
         restoreFocus.current = focus;
-        setCanReadCurrent(saved !== undefined && unconfirmed.current !== "finalize");
+        setCanReadCurrent(saved !== undefined && !needsExactResult(unconfirmed.current));
         setScreen(screenError(error, unconfirmed.current !== null));
       }
     } finally { if (active.current === controller) active.current = null; }
@@ -193,6 +199,25 @@ function AuthenticatedMerge() {
       document.removeEventListener("visibilitychange", visibility);
     };
   }, [conceal, reload]);
+
+  const snapshot = screen.status === "ready" && screen.view.status === "case" ? screen.view : null;
+  const appealRefreshAt = snapshot?.value.status === "REJECTED" && snapshot.value.actions.canAppeal === true
+    && snapshot.actor.companyId === snapshot.value.source.id && snapshot.actor.permissionCodes.includes("COMPANY_APPEAL_SUBMIT")
+    ? snapshot.value.appealDueAt : null;
+  const appealCaseId = snapshot?.value.caseId;
+  useEffect(() => {
+    if (!appealRefreshAt || !appealCaseId) return;
+    const deadline = `${appealCaseId}:${appealRefreshAt}`;
+    if (checkedAppealDeadline.current === deadline) return;
+    const delay = Date.parse(appealRefreshAt) - Date.now();
+    if (delay > 2_147_483_647) return;
+    const timer = window.setTimeout(() => {
+      if (document.visibilityState !== "visible") return;
+      checkedAppealDeadline.current = deadline;
+      void reload(true, false);
+    }, Math.max(0, delay));
+    return () => window.clearTimeout(timer);
+  }, [appealRefreshAt, appealCaseId, reload]);
 
   useEffect(() => {
     if (screen.status !== "loading" && restoreFocus.current) {
@@ -234,7 +259,7 @@ function AuthenticatedMerge() {
       if (!current()) return;
       unconfirmed.current = error instanceof CompanyMergeUnconfirmed ? action.kind : null;
       restoreFocus.current = true;
-      setCanReadCurrent(unconfirmed.current !== "finalize");
+      setCanReadCurrent(!needsExactResult(unconfirmed.current));
       setScreen(screenError(error, unconfirmed.current !== null));
     } finally {
       if (active.current === controller) {
@@ -262,7 +287,7 @@ function AuthenticatedMerge() {
       ? canShowCompletion(screen.view) ? <CompanyMergeCompletion snapshot={screen.view} onReload={readAgain} />
         : screen.view.value.review ? <Suspense fallback={<MergeMessage title="통합 검토 화면을 열고 있어요." />}>
         <CompanyMergeReviewView key={`${screen.view.value.caseId}:${screen.view.value.revision}`} snapshot={screen.view} review={screen.view.value.review}
-          pending={pending} loadOptions={reviewOptions} onReload={readAgain} onSubmit={action => void submit(action)} />
+          pending={pending} loadOptions={reviewOptions} onReload={readAgain} onSubmit={action => void submit(action)} onReject={() => setDialog({ kind: "reject" })} />
       </Suspense> : <CompanyMergeCaseView key={`${screen.view.value.caseId}:${screen.view.value.revision}`} snapshot={screen.view} onOpen={setDialog} onReload={readAgain} />
       : <NoCurrentCase status={screen.view.status} onEligibility={() => setDialog({ kind: "eligibility" })} onReload={readAgain} />)}
     {dialog && <CompanyMergeDialog intent={dialog} pending={pending} close={() => setDialog(null)} submit={action => void submit(action)} />}

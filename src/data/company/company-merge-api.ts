@@ -1,7 +1,7 @@
 import { ApiError } from "../shared/errors";
 import type { HttpClient } from "../shared/http";
 import type { CompanyMergeCase, CompanyMergeMember, CompanyMergeRepository, CompanyMergeReview, CompanyMergeReviewAction, CompanyMergeStatus } from "./company-merge-contracts";
-import { isCompanyMergeReviewAction, isMergeId, normalizeCompanyMergeAction, requireMergeIds } from "./company-merge-input";
+import { companyMergeRejectionReasonLimit, isCompanyMergeReviewAction, isMergeId, normalizeCompanyMergeAction, requireMergeIds } from "./company-merge-input";
 import { timestamp } from "./team-api";
 
 function invalid(): never {
@@ -22,6 +22,10 @@ function parseEnum<const T extends string>(value: unknown, options: readonly T[]
 function time(value: unknown) {
   if (!timestamp(value)) invalid();
   return value;
+}
+
+function optionalTime(value: unknown) {
+  return value == null ? null : time(value);
 }
 
 function optionalText(value: unknown, limit: number) {
@@ -49,7 +53,7 @@ function readProposalResponse(value: unknown): CompanyMergeCase["proposalRespons
   if (value == null) return null;
   const response = object(value);
   const decision = parseEnum(response.decision, ["ACCEPT", "DECLINE"]);
-  const reason = optionalText(response.reason, 500);
+  const reason = optionalText(response.reason, companyMergeRejectionReasonLimit);
   if (decision === "DECLINE" ? !reason : reason !== null) invalid();
   return { decision, respondedAt: time(response.respondedAt), reason };
 }
@@ -135,9 +139,15 @@ export function mapCompanyMergeCase(raw: unknown, companyId: number, caseId?: nu
   const actions = object(value.actions);
   const proposal = readProposal(value.proposal);
   const proposalResponse = readProposalResponse(value.proposalResponse);
-  const finalizedAt = value.finalizedAt == null ? null : time(value.finalizedAt);
+  const finalizedAt = optionalTime(value.finalizedAt);
   const finalizedMemberCount = value.finalizedMemberCount == null ? null : count(value.finalizedMemberCount);
   const reviewOpening = readOpening(value.reviewOpening);
+  const rejectionOrigin = value.rejectionOrigin == null ? null : parseEnum(value.rejectionOrigin, ["SOURCE_PROPOSAL_DECLINED", "TARGET_REVIEW_REJECTED"]);
+  const rejectedAt = optionalTime(value.rejectedAt);
+  const appealDueAt = optionalTime(value.appealDueAt);
+  const source = type === "CROSS_COMPANY" && companyId === sourceCompanyId;
+  const rejectionReason = source && rejectionOrigin === "TARGET_REVIEW_REJECTED" && status !== "REVIEW_PENDING" && status !== "FINALIZED"
+    ? optionalText(value.rejectionReason, companyMergeRejectionReasonLimit) : null;
   if ((proposalResponse && !proposal) || (status === "FINALIZED" && !finalizedAt)) invalid();
   // The source response uses null for reviewer capabilities, including for in-place cases.
   const review = companyId === verifiedCompanyId && status === "REVIEW_PENDING" && reviewOpening && capability(actions.canReview) !== null
@@ -146,11 +156,15 @@ export function mapCompanyMergeCase(raw: unknown, companyId: number, caseId?: nu
     caseId: value.caseId, type, status, revision, reviewRequested,
     source: { id: sourceCompanyId, name: sourceCompanyName }, verified: { id: verifiedCompanyId, name: verifiedCompanyName },
     requestMessage: optionalText(value.requestMessage, 1000), proposal, proposalResponse,
-    decisionDueAt: value.decisionDueAt == null ? null : time(value.decisionDueAt),
+    decisionDueAt: optionalTime(value.decisionDueAt),
     finalizedAt, finalizedMemberCount,
     reviewOpening,
-    rejectionOrigin: value.rejectionOrigin == null ? null : parseEnum(value.rejectionOrigin, ["SOURCE_PROPOSAL_DECLINED", "TARGET_REVIEW_REJECTED"]),
-    actions: { canRequest: capability(actions.canRequest), canPropose: capability(actions.canPropose), canRespondToProposal: capability(actions.canRespondToProposal) },
+    rejectionOrigin, rejectionReason: rejectionReason?.trim() ? rejectionReason : null,
+    rejectedAt, appealDueAt, appealSubmittedAt: optionalTime(value.appealSubmittedAt),
+    actions: {
+      canRequest: capability(actions.canRequest), canPropose: capability(actions.canPropose), canRespondToProposal: capability(actions.canRespondToProposal),
+      canReject: source ? null : capability(actions.canReject), canAppeal: source ? capability(actions.canAppeal) : null,
+    },
     ...(review ? { review } : {}),
   };
 }
@@ -188,6 +202,11 @@ export function createCompanyMergeApi(http: HttpClient): CompanyMergeRepository 
         const request = action.kind === "finalize" ? { path: "finalization", body: { expectedRevision } } : reviewRequest(action, expectedRevision);
         return mapCompanyMergeCase(await http.authorized(access, `${base}/${request.path}`, {
           method: "POST", body: request.body, signal, retryUnauthorized: false,
+        }), companyId, caseId);
+      }
+      if (action.kind === "reject") {
+        return mapCompanyMergeCase(await http.authorized(access, `${base}/rejection`, {
+          method: "POST", body: { expectedRevision, reason: action.reason }, signal, retryUnauthorized: false,
         }), companyId, caseId);
       }
       if (action.kind === "request" || action.kind === "propose") {
