@@ -84,10 +84,11 @@ function MemberDecision({ member }: { member: CompanyMergeMember }) {
     {member.draft.extraPermissionCodes.length > 0 && ` + 권한 ${member.draft.extraPermissionCodes.length}개`}</>;
 }
 
-export function CompanyMergeReviewView({ snapshot, review, pending, loadOptions, onReload, onSubmit }: {
+export function CompanyMergeReviewView({ snapshot, review, pending, loadOptions, onReload, onSubmit, onReject }: {
   snapshot: CompanyMergeSnapshot; review: CompanyMergeReview; pending: boolean;
   loadOptions: (signal: AbortSignal) => Promise<CompanyMergeReviewOptions>;
   onReload: () => void; onSubmit: (action: CompanyMergeReviewAction | { kind: "finalize" }) => void;
+  onReject: () => void;
 }) {
   const params = useSearchParams();
   const [selection, setSelection] = useState<number[]>([]);
@@ -99,6 +100,7 @@ export function CompanyMergeReviewView({ snapshot, review, pending, loadOptions,
   const { value, actor } = snapshot;
   const allowed = (kind: CompanyMergeAction["kind"]) => canSubmitCompanyMerge(value, actor.companyId, actor.permissionCodes, kind);
   const canReview = allowed("members");
+  const reject = allowed("reject") ? onReject : undefined;
   const membersReady = review.members.every(member => member.decision !== "PENDING");
   const settingsReady = review.settingsDecision !== "PENDING";
   const allReviewed = membersReady && settingsReady && review.representativeApproval !== "REQUIRED";
@@ -148,7 +150,7 @@ export function CompanyMergeReviewView({ snapshot, review, pending, loadOptions,
         disabled={!canFinalize || pending} onClick={() => navigateStep("finalization")} />
     </nav>
     {step === "finalization" ? <CompanyMergeFinalReview value={value} review={review} pending={pending}
-      onFinalize={() => onSubmit({ kind: "finalize" })} onBack={() => navigateStep("company")} />
+      onFinalize={() => onSubmit({ kind: "finalize" })} onBack={() => navigateStep("company")} onReject={reject} />
     : step === "company" ? <>
       <CompanySettings review={review} pending={pending} canDecide={allowed("settings")} onSubmit={onSubmit} />
       {settingsReady && <RepresentativeApproval review={review} type={value.type} pending={pending} canApprove={allowed("representative-approval")} onSubmit={onSubmit} />}
@@ -211,6 +213,7 @@ export function CompanyMergeReviewView({ snapshot, review, pending, loadOptions,
     </>}
     <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
       {allReviewed && step !== "finalization" && <p role="status" className="type-body-6 text-primary">팀원과 회사 정보 검토를 마쳤어요.</p>}
+      {step !== "finalization" && reject && <Button onClick={reject} variant="text_gray" className="underline" disabled={pending}>통합 요청 거절하기</Button>}
       <Button onClick={onReload} className="ml-auto" variant="text_gray" size="xs" disabled={pending}>상태 다시 확인</Button>
     </div>
     {dialog && step === "members" && targets.length > 0 && canReview && <CompanyMergeMemberDialog review={review} targets={targets} selection={dialog}

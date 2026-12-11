@@ -6,8 +6,9 @@
 | --- | --- |
 | 갱신일 | 2026-12-11 KST |
 | 현재 작업 | — |
-| 다음 작업 | [DEV-37 · 통합 요청 거절·상태 갱신](tasks/DEV-37.md#dev-37-readiness-20261209) |
-| 다음 첫 행동 | POL-16 D3의 사건 전체 거절과 원본 제안 `DECLINE`을 구분하고, G03·`rejectionReason`의 양측 권한·결측·기한 및 MERGE-13~16 조건을 자체 Brief에서 대조한다. [선정 이유](tasks/DEV-45.md#dev-45-handoff) |
+| 다음 작업 | [DEV-44 · 가입 실적·인증 직접 수정 UI 연결](tasks/DEV-44.md#dev-44-readiness-20261209) |
+| 다음 첫 행동 | 번호·증명서 두 등록 경로의 `manualProfile` 저장·조회 실패·중복·회사 전환 권한을 O09-01~09와 대조한다. [선정 근거](tasks/DEV-37.md#dev-37-handoff) |
+| DEV-37 검증 근거 | 인증 회사의 명시 거절과 원본 회사의 사유·이의제기 기한을 연결했다. MERGE-13~16 실제 4차단은 공동 QA에 남는다. [QA](../../qa/company-merge.md#dev-37-local-qa) · [검토](reviews/DEV-37.md#dev-37-review) · [Git 전달](tasks/DEV-37.md#dev-37-delivery) |
 | DEV-45 폐기 근거 | 사용자가 별도 계정 필터 덮어쓰기를 웹 실행 범위에서 폐기하기로 했다. 전체공고는 Figma의 `내 맞춤`으로 서버 조건을 조회·적용한다. [결정](tasks/DEV-45.md#dev-45-retired) · [CIMP 범위](../../qa/personal-bid-filter.md#dev-45-retirement-qa) · [검토](reviews/DEV-45.md#dev-45-retirement-review) |
 | DEV-36 검증 근거 | 전체·부분·0명 확정과 동일 사건의 실제 반영 수, 충돌·세션 오류의 조회 복구를 연결했다. MERGE-09~12 실제 4차단은 공동 QA에 남아 있다. [QA](../../qa/company-merge.md#dev-36-local-qa) · [검토](reviews/DEV-36.md#dev-36-review) · [Git 전달](tasks/DEV-36.md#dev-36-delivery) |
 | DEV-21 검증 근거 | 회사 사진 조회와 권한별 JPG/PNG 업로드·교체를 연결했다. 실제 CUPD-15/17/18과 저장소는 공동 QA에 있다. [로컬 QA](../../qa/my-company.md#dev-21-local-qa) · [검토](reviews/DEV-21.md#dev-21-review) · [Git 전달](tasks/DEV-21.md#dev-21-delivery) |
@@ -318,7 +319,7 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 | [DEV-34 · 회사 간 통합 요청 발송·상태](tasks/DEV-34.md#dev-34-close) · **로컬 통과·실제 4사례 차단** | 개발 | P2 | 완료 | G01 | [POL-16](tasks/POL-16.md) / [DEV-28](tasks/DEV-28.md) |
 | [DEV-35 · 받은 통합 요청의 단계별 검토](tasks/DEV-35.md#dev-35-verification) · **로컬 검증 완료·실제 4차단** | 개발 | P2 | 완료 | G02 | [DEV-34](tasks/DEV-34.md) / [DEV-08](tasks/DEV-08.md) |
 | [DEV-36 · 통합 전체/일부 승인·완료](tasks/DEV-36.md#dev-36-verification) · **프론트·로컬 검증 완료 · 실제 4차단** | 개발 | P2 | 완료 | G03 | [DEV-35](tasks/DEV-35.md) |
-| [DEV-37 · 통합 요청 거절·상태 갱신](tasks/DEV-37.md#dev-37-readiness-20261209) · **원본 회사의 사유 조회 확인·권한과 실행 대응 검증 선행** | 개발 | P2 | 차단 | G03 | [DEV-35](tasks/DEV-35.md) |
+| [DEV-37 · 통합 요청 거절·상태 갱신](tasks/DEV-37.md#dev-37-verification) · **프론트·로컬 검증 완료 · 실제 4차단** | 개발 | P2 | 완료 | G03 | [DEV-35](tasks/DEV-35.md) |
 
 ## 7. 계정·설정·정책 보완
 
@@ -970,3 +971,8 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 
 - 사용자가 회사 조건으로 계정 필터를 명시적으로 덮어쓰는 DEV-45를 폐기하기로 했다. Figma의 `내 맞춤` 조회·목록 적용으로 현재 웹 범위를 유지한다. L11의 매핑과 CIMP 10건의 미실행 이력을 보존한다. [결정과 검증 근거](tasks/DEV-45.md#dev-45-retired) · [CIMP 범위](../../qa/personal-bid-filter.md#dev-45-retirement-qa)
 - 다음은 DEV-37이다. DEV-35 반영과 원본 회사 거절 사유 계약의 증거를 바탕으로, 자체 Gate에서 G03과 `rejectionReason`의 권한·사유 결측·기한을 MERGE-13~16과 대조한다. [기존 인계와 첫 행동](tasks/DEV-45.md#dev-45-handoff)
+
+## 2026-12-11 KST · DEV-37 로컬 검증과 DEV-44 인계
+
+- DEV-37의 전체 거절, 동일 사건 재조회, 서버 사유·기한 안내를 연결했다. 자동 검사와 목업·HTTP 대역, 독립 검토를 거쳤다. 실제 MERGE-13~16은 실행 서버·역할·합성 사건과 사용/복구 범위를 확보해 공동 QA에서 확인한다. [검증](tasks/DEV-37.md#dev-37-verification) · [검토](reviews/DEV-37.md#dev-37-review)
+- P0 취합의 선행과 P1 차단을 적용했다. P2 DEV-44의 POL-21 선행이 완료됐고, 양쪽 등록에 공동 저장 계약이 게시됐다. DEV-44에 현행 저장·오류·권한 기준을 대조하는 첫 행동만 인계한다. [선정 근거와 미결 조건](tasks/DEV-37.md#dev-37-handoff)

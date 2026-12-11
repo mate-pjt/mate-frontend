@@ -13,8 +13,9 @@ import { serializeTeamMockCommand } from "./team-mock-command";
 
 const domain = "company-merge";
 const week = 7 * 24 * 60 * 60 * 1000;
+const appealWindow = 3 * 24 * 60 * 60 * 1000;
 const currentStatuses = new Set(["REVIEW_PENDING", "REJECTED", "APPEAL_SUBMITTED"]);
-const noActions = { canRequest: null, canPropose: null, canRespondToProposal: null };
+const noActions = { canRequest: null, canPropose: null, canRespondToProposal: null, canReject: null, canAppeal: null };
 const timestamp = (millis: number) => new Date(millis).toISOString();
 
 export function mockMergeCompanyId(scenario: string, account: string): number | null {
@@ -34,7 +35,8 @@ function fixture(scenario: string, account: string, now: number): CompanyMergeCa
     revision: 1, reviewRequested: open, requestMessage: null, actions: noActions,
     proposal: scenario === "merge-proposal" ? { message: "가상 통합 제안입니다.", proposedAt: timestamp(now), responseDueAt: timestamp(now + week) } : null,
     proposalResponse: null, reviewOpening: open ? { origin: inPlace ? "IN_PLACE_REGISTRATION" : "SOURCE_REQUEST", openedAt: timestamp(now) } : null,
-    decisionDueAt: timestamp(now + week), rejectionOrigin: null, finalizedAt: null,
+    decisionDueAt: timestamp(now + week), rejectionOrigin: null, rejectionReason: null,
+    rejectedAt: null, appealDueAt: null, appealSubmittedAt: null, finalizedAt: null,
     finalizedMemberCount: null,
   };
 }
@@ -79,14 +81,18 @@ function readStoredCase(value: unknown, companyId: number, caseId: number): Comp
 
 function withActions(value: CompanyMergeCase, companyId: number, permissions: readonly string[], now: number, representative = false): CompanyMergeCase {
   const pending = value.type === "CROSS_COMPANY" && value.status === "REVIEW_PENDING" && !value.reviewOpening && !value.reviewRequested;
-  const source = companyId === value.source.id;
+  const source = value.type === "CROSS_COMPANY" && companyId === value.source.id;
   const beforeDue = now < Date.parse(value.proposal?.responseDueAt ?? value.decisionDueAt ?? "");
   const requestable = pending && beforeDue && permissions.includes("COMPANY_MERGE_REQUEST");
   const { review: stored, ...base } = value;
-  const result: CompanyMergeCase = { ...base, actions: {
+  const result: CompanyMergeCase = { ...base, rejectionReason: source ? value.rejectionReason : null, actions: {
     canRequest: source ? requestable : null,
     canRespondToProposal: source ? requestable && value.proposal !== null : null,
     canPropose: source ? null : pending && beforeDue && !value.proposal && permissions.includes("COMPANY_MERGE_REVIEW"),
+    canReject: source ? null : value.type === "CROSS_COMPANY" && value.status === "REVIEW_PENDING"
+      && value.reviewOpening !== null && permissions.includes("COMPANY_MERGE_REVIEW"),
+    canAppeal: source ? value.status === "REJECTED" && permissions.includes("COMPANY_APPEAL_SUBMIT")
+      && value.appealDueAt !== null && now < Date.parse(value.appealDueAt) : null,
   } };
   if (!value.reviewOpening || value.status !== "REVIEW_PENDING" || value.verified.id !== companyId || !permissions.includes("COMPANY_MERGE_REVIEW")) return result;
   const review = stored ?? initialReview(value.type === "IN_PLACE_MEMBER_REVIEW");
@@ -179,7 +185,15 @@ export function createMockCompanyMerge(runtime: MockRuntime, team: MockTeam): Co
     } else if (action.kind === "decline") {
       value.proposalResponse = { decision: "DECLINE", respondedAt: timestamp(now), reason: action.reason };
       value.rejectionOrigin = "SOURCE_PROPOSAL_DECLINED";
+    } else if (action.kind === "reject") {
+      value.rejectionOrigin = "TARGET_REVIEW_REJECTED";
+      value.rejectionReason = action.reason;
+    }
+    if (action.kind === "decline" || action.kind === "reject") {
       value.status = "REJECTED";
+      value.rejectedAt = timestamp(now);
+      value.appealDueAt = timestamp(now + appealWindow);
+      value.appealSubmittedAt = null;
     }
     value.revision += 1;
   }
@@ -221,9 +235,10 @@ export function createMockCompanyMerge(runtime: MockRuntime, team: MockTeam): Co
         if (!value || value.caseId !== caseId) notFound();
         const permissions = current.permissionCodes;
         const reviewAction = isCompanyMergeReviewAction(action);
-        const leaf = reviewAction || action.kind === "propose" || action.kind === "finalize" ? "COMPANY_MERGE_REVIEW" : "COMPANY_MERGE_REQUEST";
+        const leaf = reviewAction || action.kind === "propose" || action.kind === "finalize" || action.kind === "reject"
+          ? "COMPANY_MERGE_REVIEW" : "COMPANY_MERGE_REQUEST";
         if (!permissions.includes(leaf)) throw new ApiError(403, "COMPANY_MERGE_REVIEW_FORBIDDEN", "통합 요청을 처리할 권한이 없어요.");
-        if (action.kind === "finalize" && companyId !== value.verified.id) notFound();
+        if ((action.kind === "finalize" || action.kind === "reject") && companyId !== value.verified.id) notFound();
         const representative = reviewAction && await isRepresentative(access, value, current, signal);
         const latest = withActions(value, companyId, permissions, now, representative);
         if (action.kind === "finalize" && value.status === "FINALIZED") return latest;

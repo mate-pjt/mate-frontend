@@ -5,6 +5,7 @@ export type CompanyMergeAction =
   | { kind: "request" | "propose"; message: string | null }
   | { kind: "accept" }
   | { kind: "decline"; reason: string }
+  | { kind: "reject"; reason: string }
   | { kind: "finalize" }
   | CompanyMergeReviewAction;
 
@@ -83,9 +84,19 @@ export type CompanyMergeCase = {
   reviewOpening: { origin: CompanyMergeOpening; openedAt: string } | null;
   decisionDueAt: string | null;
   rejectionOrigin: "SOURCE_PROPOSAL_DECLINED" | "TARGET_REVIEW_REJECTED" | null;
+  rejectionReason: string | null;
+  rejectedAt: string | null;
+  appealDueAt: string | null;
+  appealSubmittedAt: string | null;
   finalizedAt: string | null;
   finalizedMemberCount: number | null;
-  actions: { canRequest: boolean | null; canPropose: boolean | null; canRespondToProposal: boolean | null };
+  actions: {
+    canRequest: boolean | null;
+    canPropose: boolean | null;
+    canRespondToProposal: boolean | null;
+    canReject: boolean | null;
+    canAppeal: boolean | null;
+  };
   review?: CompanyMergeReview;
 };
 

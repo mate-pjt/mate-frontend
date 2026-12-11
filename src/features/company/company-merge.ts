@@ -124,6 +124,8 @@ function matchesReceipt(value: CompanyMergeCase, action: Exclude<CompanyMergeAct
     case "propose": return value.proposal !== null && value.proposal.message === action.message;
     case "accept": return value.proposalResponse?.decision === "ACCEPT" && value.reviewOpening !== null;
     case "decline": return value.proposalResponse?.decision === "DECLINE" && value.proposalResponse.reason === action.reason;
+    case "reject": return value.status === "REJECTED" && value.rejectionOrigin === "TARGET_REVIEW_REJECTED"
+      && value.rejectedAt !== null && value.appealDueAt !== null && Date.parse(value.appealDueAt) > Date.parse(value.rejectedAt);
     case "finalize": return value.status === "FINALIZED" && value.finalizedAt !== null && value.finalizedMemberCount !== null;
   }
 }
@@ -159,7 +161,8 @@ export async function submitCurrentCompanyMerge(access: AuthAccess, signal: Abor
   reference: CompanyMergeReference, input: CompanyMergeAction, repository: Repository = company): Promise<CompanyMergeSnapshot> {
   const action = normalizeCompanyMergeAction(input);
   const scoped = scopedAccess(access, signal, isCurrent);
-  const latest = await loadCompanyMerge(scoped, signal, isCurrent, action.kind === "finalize" ? reference : undefined, repository);
+  const exact = action.kind === "finalize" || action.kind === "reject";
+  const latest = await loadCompanyMerge(scoped, signal, isCurrent, exact ? reference : undefined, repository);
   if (latest.status !== "case" || !matches(latest.value, reference) || latest.value.revision !== reference.revision
     || latest.actor.companyId !== reference.companyId || latest.actor.membershipId !== reference.membershipId) changed();
   if (!canSubmitCompanyMerge(latest.value, latest.actor.companyId, latest.actor.permissionCodes, action.kind)) {
@@ -179,6 +182,15 @@ export async function submitCurrentCompanyMerge(access: AuthAccess, signal: Abor
       const completion = await readCompanyMergeFinalization(scoped, signal, isCurrent, { ...reference, revision: value.revision }, repository);
       if (completion.value.finalizedMemberCount !== value.finalizedMemberCount) throw new CompanyMergeUnconfirmed();
       return completion;
+    }
+    if (action.kind === "reject") {
+      if (value.revision !== reference.revision + 1) throw new CompanyMergeUnconfirmed();
+      const confirmed = await loadCompanyMerge(scoped, signal, isCurrent, reference, repository);
+      if (confirmed.status !== "case" || confirmed.value.revision < value.revision
+        || (confirmed.value.status !== "REJECTED" && confirmed.value.status !== "APPEAL_SUBMITTED")
+        || confirmed.value.rejectionOrigin !== value.rejectionOrigin || confirmed.value.rejectedAt !== value.rejectedAt
+        || confirmed.value.appealDueAt !== value.appealDueAt) throw new CompanyMergeUnconfirmed();
+      return confirmed;
     }
     return { status: "case", value, actor: latest.actor };
   } catch (error) {
