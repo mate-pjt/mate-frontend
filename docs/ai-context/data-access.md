@@ -1,6 +1,6 @@
 # Mate Data Access And API Integration Guide
 
-Last updated: 2026-11-27
+Last updated: 2026-12-11
 
 API・mock・DTO・조회/변경 흐름을 설계하기 전에 이 문서를 읽는다. `src/data`는 프론트 데이터 접근 계층이며 Route Handler/BFF를 의미하지 않는다.
 
@@ -140,6 +140,9 @@ src/data/
 화면은 `getMyCompanyOverview()`를 사용한다. API 구현은 기존 refresh → companyContext에 해당하는 기본 profile 또는 내 소속 신청을 조회한다. `404/CR001`만 신청 없음이고 403은 권한 오류다. APPROVED지만 아직 연결되지 않은 상태를 보존한다. mock은 회사 상태를 조회하고 실제 인증 응답을 덮어쓰지 않는다.
 
 - [DEV-08](../development/figma-v01/tasks/DEV-08.md#dev-08-brief)의 `/my/company`는 연결된 프로필 뒤에 같은 company 공급원의 `getCompanyConstructionCapabilities`와 `getCompanyPublicCertifications`를 표시한다. 현재 소속의 `memberships/me`와 유효한 `COMPANY_INFORMATION_VIEW`를 먼저 확인한다. 두 GET의 결과는 각각 같은 소속과 권한을 재확인한 뒤 표시한다. 페이지로 돌아오거나 탭이 다시 보이면 최신 연결을 확인한다. 해당 섹션의 재시도는 읽기만 하고 다른 섹션의 성공 결과를 유지한다. 세션·회사·소속이 바뀌면 이전 보호 자료를 폐기한다.
+
+- [DEV-21](../development/figma-v01/tasks/DEV-21.md#dev-21-brief)은 기존 `company/client.ts`의 사진 포트로 해당 회사의 `profilePhotoUrl`을 읽는다. 다른 카드 상태를 유지하는 독립 조회이며 구형 누락/null은 사진 없음, 안전하지 않은 주소·응답·저장소 실패는 읽기 오류다. 서명된 읽기·쓰기 주소와 업로드 헤더는 HTTP 구현 내부만 사용한다. 저장소 요청은 쿠키·앱 인증·referrer 없이 보내고 리디렉션을 따르지 않는다. 화면은 Blob, mock은 계정·회사별 합성 사진의 존재 표식만 사용한다.
+- JPG/PNG·1~5,242,880바이트와 헤더 바이트와 브라우저 디코딩을 확인한 다음 SHA-256으로 사진 전용 업로드 세션을 발급받고, 저장소 PUT 성공 뒤 `uploadId`로 사진을 확정한다. 쓰기 401 자동 재전송을 끈다. 계약의 저장소 `503`만 메모리의 불투명한 표식으로 명시적 동일 확정을 허용하고, 미확정 응답에서는 조회가 먼저다. 확정 뒤 이미지 읽기 실패는 확인된 저장과 분리한다. 소속·계정·화면 범위가 끝나면 보호 결과와 업로드 수명을 끊는다. 삭제·원복과 실제 목적지의 저장소 검증은 이 연결과 별개다. [로컬 대역과 공동 QA](../qa/my-company.md#dev-21-local-qa)
 - 시공능력 요청은 현재 자료를 읽는다. HTTP의 `amountKrw` JSON 숫자 원문을 읽어 20자리 정수 원까지 문자열로 보존한다. 공종별 금액, 평가연도, 자료 기준일, 출처, 서버 대표 상태·ID를 유지한다. 인증은 여성기업·장애인기업·사회적기업의 해당·미해당·확인 불가와 저장된 자료 부재를 구분한다. 등록 인증 상태와 가입 단일값은 독립 계약이다. [로컬 검증과 공동 QA](../qa/my-company.md#dev-08-local-qa)
 
 - `cancelMembershipRequest(access, requestId, expectedVersion)`는 Onboarding 포트/공개 client의 명시 취소다. 실제 조회의 양수 안전 정수 version을 기본값 없이 보존하고 body/추측한 멱등성 키 없는 DELETE query로 보낸다. mapper가 같은 신청의 CANCELED·증가 version/완료 시각을 검증한 뒤 `{ request, sessionWarning? }`를 반환한다. wrapper는 기존 `isSuccess` 경계를 유지하며 게시 `success`와 실제 wire/실행 대응 미확인은 [DEV-15](../development/figma-v01/tasks/DEV-15.md#dev-15-brief)의 별도 실서버 차단이다.
