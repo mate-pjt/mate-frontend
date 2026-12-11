@@ -35,12 +35,13 @@ function fixture(scenario: string, account: string, now: number): CompanyMergeCa
     proposal: scenario === "merge-proposal" ? { message: "가상 통합 제안입니다.", proposedAt: timestamp(now), responseDueAt: timestamp(now + week) } : null,
     proposalResponse: null, reviewOpening: open ? { origin: inPlace ? "IN_PLACE_REGISTRATION" : "SOURCE_REQUEST", openedAt: timestamp(now) } : null,
     decisionDueAt: timestamp(now + week), rejectionOrigin: null, finalizedAt: null,
+    finalizedMemberCount: null,
   };
 }
 
 const emptyCapabilities = {
   canReview: false, canEditPosition: false, canManagePermissions: false, canAssignRepresentative: false,
-  canDecideManualSettings: false, canApproveRepresentatives: false,
+  canDecideManualSettings: false, canApproveRepresentatives: false, canFinalize: false,
 };
 
 function initialReview(inPlace: boolean): CompanyMergeReview {
@@ -89,7 +90,14 @@ function withActions(value: CompanyMergeCase, companyId: number, permissions: re
   } };
   if (!value.reviewOpening || value.status !== "REVIEW_PENDING" || value.verified.id !== companyId || !permissions.includes("COMPANY_MERGE_REVIEW")) return result;
   const review = stored ?? initialReview(value.type === "IN_PLACE_MEMBER_REVIEW");
-  const admin = teamCatalogFixture().presets.find(preset => preset.role === "ADMIN")!.permissionCodes.every(code => permissions.includes(code));
+  const { presets } = teamCatalogFixture();
+  const adminLeaves = presets.find(preset => preset.role === "ADMIN")!.permissionCodes;
+  const admin = adminLeaves.every(code => permissions.includes(code));
+  const approvedAdmin = review.members.some(({ decision, draft }) => {
+    if (decision !== "APPROVED" || !draft) return false;
+    const preset = presets.find(item => item.role === draft.permissionPreset);
+    return adminLeaves.every(code => preset?.permissionCodes.includes(code) || draft.extraPermissionCodes.includes(code));
+  });
   return { ...result, review: { ...review, capabilities: {
     canReview: true,
     canEditPosition: permissions.includes("COMPANY_MEMBER_PROFILE_EDIT"),
@@ -97,6 +105,8 @@ function withActions(value: CompanyMergeCase, companyId: number, permissions: re
     canAssignRepresentative: admin,
     canDecideManualSettings: value.type === "CROSS_COMPANY" && permissions.includes("COMPANY_INFORMATION_EDIT"),
     canApproveRepresentatives: representative && review.representativeApproval === "REQUIRED",
+    canFinalize: (admin || approvedAdmin) && review.members.every(member => member.decision !== "PENDING")
+      && review.settingsDecision !== "PENDING" && review.representativeApproval !== "REQUIRED",
   } } };
 }
 
@@ -154,7 +164,7 @@ export function createMockCompanyMerge(runtime: MockRuntime, team: MockTeam): Co
     return member?.positionType === "REPRESENTATIVE";
   }
 
-  function apply(value: CompanyMergeCase, action: Exclude<CompanyMergeAction, CompanyMergeReviewAction>, now: number) {
+  function apply(value: CompanyMergeCase, action: Exclude<CompanyMergeAction, CompanyMergeReviewAction | { kind: "finalize" }>, now: number) {
     if (action.kind === "propose") {
       value.proposal = { message: action.message, proposedAt: timestamp(now), responseDueAt: timestamp(now + week) };
     } else if (action.kind === "request") {
@@ -211,14 +221,21 @@ export function createMockCompanyMerge(runtime: MockRuntime, team: MockTeam): Co
         if (!value || value.caseId !== caseId) notFound();
         const permissions = current.permissionCodes;
         const reviewAction = isCompanyMergeReviewAction(action);
-        const leaf = reviewAction || action.kind === "propose" ? "COMPANY_MERGE_REVIEW" : "COMPANY_MERGE_REQUEST";
+        const leaf = reviewAction || action.kind === "propose" || action.kind === "finalize" ? "COMPANY_MERGE_REVIEW" : "COMPANY_MERGE_REQUEST";
         if (!permissions.includes(leaf)) throw new ApiError(403, "COMPANY_MERGE_REVIEW_FORBIDDEN", "통합 요청을 처리할 권한이 없어요.");
+        if (action.kind === "finalize" && companyId !== value.verified.id) notFound();
         const representative = reviewAction && await isRepresentative(access, value, current, signal);
         const latest = withActions(value, companyId, permissions, now, representative);
+        if (action.kind === "finalize" && value.status === "FINALIZED") return latest;
         if (value.revision !== expectedRevision || !canSubmitCompanyMerge(latest, companyId, permissions, action.kind)) {
           throw new ApiError(409, "COMPANY_MERGE_REVISION_CONFLICT", "통합 요청의 최신 상태를 확인해 주세요.");
         }
-        if (reviewAction) {
+        if (action.kind === "finalize") {
+          value.status = "FINALIZED";
+          value.finalizedAt = timestamp(now);
+          value.finalizedMemberCount = latest.review!.members.filter(member => member.decision === "APPROVED").length;
+          value.revision += 1;
+        } else if (reviewAction) {
           value.review = await applyReview(access, latest.review!, action, value, permissions, signal);
           value.revision += 1;
         } else apply(value, action, now);

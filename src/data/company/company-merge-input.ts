@@ -13,7 +13,7 @@ export function requireMergeIds(...values: number[]) {
 
 export function normalizeCompanyMergeAction(action: CompanyMergeAction): CompanyMergeAction {
   if (isCompanyMergeReviewAction(action)) return normalizeReviewAction(action);
-  if (action.kind === "accept") return { kind: "accept" };
+  if (action.kind === "accept" || action.kind === "finalize") return { kind: action.kind };
   const decline = action.kind === "decline";
   const value = decline ? action.reason : action.message;
   // Match Kotlin trim and isISOControl, including legacy U+FEFF handling.
@@ -74,7 +74,7 @@ function normalizeReviewAction(action: CompanyMergeReviewAction): CompanyMergeRe
 }
 
 export function canSubmitCompanyMerge(value: CompanyMergeCase, companyId: number, permissions: readonly string[], kind: CompanyMergeAction["kind"]): boolean {
-  if (kind === "members" || kind === "settings" || kind === "representative-approval") {
+  if (kind === "members" || kind === "settings" || kind === "representative-approval" || kind === "finalize") {
     const review = value.review;
     if (!review || value.verified.id !== companyId || value.status !== "REVIEW_PENDING" || !value.reviewOpening
       || !permissions.includes("COMPANY_MERGE_REVIEW")) return false;
@@ -82,6 +82,9 @@ export function canSubmitCompanyMerge(value: CompanyMergeCase, companyId: number
       && companyMergeRepresentativeCandidates(review.members, value.type).length > 0;
     if (kind === "settings") return value.type === "CROSS_COMPANY" && review.settings !== null && review.capabilities.canReview && review.capabilities.canDecideManualSettings
       && permissions.includes("COMPANY_INFORMATION_EDIT") && review.members.every(member => member.decision !== "PENDING");
+    if (kind === "finalize") return review.capabilities.canReview && review.capabilities.canFinalize
+      && review.members.every(member => member.decision !== "PENDING")
+      && review.settingsDecision !== "PENDING" && review.representativeApproval !== "REQUIRED";
     return review.capabilities.canReview;
   }
   if (value.type !== "CROSS_COMPANY" || value.status !== "REVIEW_PENDING" || value.reviewOpening || value.reviewRequested) return false;
