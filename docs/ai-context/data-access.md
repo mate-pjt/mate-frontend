@@ -218,6 +218,11 @@ src/data/
 - mock 신청은 기존 account/company별 `company-team-management` 안의 optional `membershipRequests`에 보존하고 같은 store/account serializer 아래 승인/거절·팀원/직급 반영·대표자 경쟁을 수행한다. 손상된 신청 하위 영역만 초기화하며 기존 팀원/변경 요청·company/서류·초대·다른 계정을 보존한다. 합성 신청자 재승인 시 이미 활성인 합성 팀원은 고정 source의 CM004로 거부한다. 실제 개인정보/API 응답을 복사하지 않는다. `team-requests`(23건), `team-requests-empty`, `team-reviewer`(VIEWER+REVIEW) 세 시나리오를 추가했다.
 - 이 mock은 reviewer 계정의 합성 신청/팀원만 조합한다. 신청자 별도 계정의 회사 overview·다른 회사 pending/기존 수신 초대 공간까지 원자 동기화하는 실제 통합을 모사하지 않는다. [DEV-31 QA](../qa/team-members.md#dev-31-local-qa)는 mock/HTTP 대역/실제 Next 로컬과 실제 TEAM-18~20/23/26의5차단을 구분한다. source의 신청자 상태·다른 pending/초대 정리·실제 권한/경쟁·실행 SHA/응답은 실제 QA 재개 조건이다.
 
+### 회사 간 통합 거절 · DEV-37
+
+- 통합 조회·거절은 공개 company 포트의 `getCurrentCompanyMergeCase`, `getCompanyMergeCase`, `submitCompanyMerge`를 사용한다. 인증 회사의 검토 거절은 열린 회사 간 사건에서 검토 leaf와 `actions.canReject`를 확인한 뒤 `POST …/rejection`으로 `expectedRevision`, `reason`을 보낸다. 401에서 쓰기를 재시도하지 않으며, 같은 사건의 확인된 거절만 완료로 표시한다. 팀원 결정과 제안 응답은 각각의 명령을 사용한다.
+- `rejectionReason`은 `TARGET_REVIEW_REJECTED`에서 서버가 접근을 허용한 원본 회사 문맥으로 제한한다. 사유 결측, 인증 회사·타사·새 검토로의 전환, 기존 소속 또는 계정이 바뀌는 경우를 처리한다. 원본 회사의 제안 `DECLINE` 사유는 `proposalResponse.reason`에서 읽는다. 이의제기 가능 안내에는 서버 기한, `canAppeal`과 현재 leaf를 사용한다. [권한·오류 및 통합 확인 범위](../qa/company-merge.md#dev-37-local-qa)
+
 ## 8. 유지하는 제품/API 정책
 
 - 등록 공고의 전체 탭은 `GET /api/v1/me/bid-notice-alerts`에서 category를 생략한다. 보호 Repository는 서버 순서, 페이지와 `counts`를 사용한다. 마감 분류에는 취소를 포함하며, 실제 항목은 내부 공고 ID로 상세에 연결한다. 카드의 유형·기관·계약방법·추정가격은 현 페이지 범위만 `bids` 서버 Repository로 읽는다. 공개 요청은 토큰과 쿠키를 보내지 않으며 보조 조회가 실패해도 보호 목록과 건수는 표시한다. [POL-03 A01](../development/figma-v01/tasks/POL-03.md#pol-03-contract) · [DEV-04 검증](../qa/my-bid-notice-alerts.md#dev-04-local-qa)
