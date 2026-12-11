@@ -4,6 +4,9 @@ import type { CompanyTeamInvitationRepository } from "./team-invitation-contract
 import type { CompanyTeamMembershipRequestRepository } from "./team-membership-request-contracts";
 import type { CompanyMergeRepository } from "./company-merge-contracts";
 import type { CompanyProfileRepository } from "./company-profile-contracts";
+import type { CompanyProfilePhotoRepository } from "./company-profile-photo-contracts";
+export { companyProfilePhotoMaxBytes } from "./company-profile-photo-contracts";
+export type * from "./company-profile-photo-contracts";
 export type * from "./company-profile-contracts";
 export type * from "./company-merge-contracts";
 export { canSubmitCompanyMerge, isCompanyMergeReviewAction, normalizeCompanyMergeAction } from "./company-merge-input";
@@ -330,4 +333,4 @@ export interface CompanyDocumentRepository {
   }, idempotencyKey: string): Promise<RegistrationResult>;
 }
 
-export type CompanyRepository = CompanyDirectoryRepository & CompanyOnboardingRepository & CompanyDocumentRepository & CompanyTeamRepository & CompanyTeamManagementRepository & CompanyTeamInvitationRepository & CompanyTeamMembershipRequestRepository & CompanyMergeRepository & CompanyProfileRepository;
+export type CompanyRepository = CompanyDirectoryRepository & CompanyOnboardingRepository & CompanyDocumentRepository & CompanyTeamRepository & CompanyTeamManagementRepository & CompanyTeamInvitationRepository & CompanyTeamMembershipRequestRepository & CompanyMergeRepository & CompanyProfileRepository & CompanyProfilePhotoRepository;

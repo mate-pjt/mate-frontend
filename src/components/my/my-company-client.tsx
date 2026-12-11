@@ -22,6 +22,7 @@ import {
 import { MySideMenu } from "./my-side-menu";
 import { MembershipCancellationDialog } from "./membership-cancellation-dialog";
 import { CompanyProfileSections } from "./company-profile-sections";
+import { CompanyProfilePhoto } from "./company-profile-photo";
 
 type CompanyView = "overview" | "start";
 type LoadState =
@@ -97,6 +98,7 @@ function AuthenticatedMyCompany({ getAccessToken, refresh, getAccountKey, view, 
   const cancellation = useRef<ReturnType<typeof createMembershipCancellationController> | null>(null);
   const content = useRef<HTMLElement>(null);
   const focusResult = useRef(false);
+  const photoInteraction = useRef<symbol | null>(null);
 
   if (previousScope !== scope) {
     setPreviousScope(scope);
@@ -162,6 +164,12 @@ function AuthenticatedMyCompany({ getAccessToken, refresh, getAccountKey, view, 
     setAttempt((current) => current + 1);
   }, []);
 
+  const onPhotoInteractionChange = useCallback((owner: symbol, busy: boolean) => {
+    if (busy) photoInteraction.current = owner;
+    else if (photoInteraction.current === owner) photoInteraction.current = null;
+  }, []);
+  const handleReturn = useCallback(() => { if (!photoInteraction.current) retry(); }, [retry]);
+
   const handleAccessLost = useCallback((status: "unauthorized" | "denied") => {
     setResult({ status });
   }, []);
@@ -187,14 +195,16 @@ function AuthenticatedMyCompany({ getAccessToken, refresh, getAccountKey, view, 
         )}
         {result.status === "connected" && (
           <>
-            <ConnectedCompany profile={result.profile} />
+            <ConnectedCompany profile={result.profile} photo={scope !== null && view === "overview" ? {
+              scope, readScope, getAccessToken, refresh, getAccountKey, onAccessLost: handleAccessLost, onInteractionChange: onPhotoInteractionChange,
+            } : null} />
             {scope !== null && view === "overview" && <CompanyProfileSections
               key={result.profile.companyId}
               companyId={result.profile.companyId}
               getAccessToken={getAccessToken}
               getAccountKey={getAccountKey}
               onAccessLost={handleAccessLost}
-              onReturn={retry}
+              onReturn={handleReturn}
               readScope={readScope}
               refresh={refresh}
               scope={scope}
@@ -346,21 +356,26 @@ function TerminatedRequest({ request }: { request: MembershipRequest }) {
   );
 }
 
-function ConnectedCompany({ profile }: { profile: CompanyBasicProfile }) {
+function ConnectedCompany({ profile, photo }: {
+  profile: CompanyBasicProfile;
+  photo: Omit<React.ComponentProps<typeof CompanyProfilePhoto>, "children" | "companyId"> | null;
+}) {
   const address = [profile.address?.baseAddress, profile.address?.detailAddress].filter(Boolean).join(" ");
+  const identity = <div className="min-w-0">
+    <h2 className="break-words type-heading-5 text-grayscale-800">{profile.companyName || "회사명 정보 없음"}</h2>
+    <div className="mt-2"><VerificationBadge status={profile.verificationStatus} /></div>
+  </div>;
   return (
     <section aria-labelledby="connected-company-title" className="pt-2">
       <div className="p-2">
         <h1 className="type-heading-1 text-grayscale-900" id="connected-company-title">우리 회사 정보를 확인해 보세요!</h1>
         <p className="mt-2.5 type-heading-10 text-grayscale-600">연결된 회사의 기본 정보를 확인할 수 있어요.</p>
       </div>
-      <div className="mt-8 flex flex-wrap items-center gap-5 px-2">
-        <Image alt="" className="rounded-full bg-grayscale-50 p-2" height={80} src="/icon/24dp/ceo.svg" width={80} />
-        <div className="min-w-0">
-          <h2 className="break-words type-heading-5 text-grayscale-800">{profile.companyName || "회사명 정보 없음"}</h2>
-          <div className="mt-2"><VerificationBadge status={profile.verificationStatus} /></div>
-        </div>
-      </div>
+      {photo ? <CompanyProfilePhoto key={photo.scope} companyId={profile.companyId} {...photo}>{identity}</CompanyProfilePhoto>
+        : <div className="mt-8 flex flex-wrap items-center gap-5 px-2">
+          <Image alt="" className="rounded-full bg-grayscale-50 p-2" height={80} src="/icon/24dp/ceo.svg" width={80} />
+          {identity}
+        </div>}
       <dl className="mt-6 grid gap-x-6 gap-y-6 rounded-2xl bg-basic-white p-6 sm:grid-cols-2 lg:grid-cols-3">
         <InfoField label="대표자명" value={profile.representativeName} />
         <InfoField label="사업자등록번호" value={profile.businessNumber} />

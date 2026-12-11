@@ -5,6 +5,7 @@ import type { CompanyRepository } from "./contracts";
 import { createHttpCompanyRepository } from "./http-repository";
 import { createMockCompanyRepository } from "./mock-repository";
 export type * from "./contracts";
+export { companyProfilePhotoMaxBytes } from "./contracts";
 let repository: CompanyRepository | null = null;
 function getRepository(): CompanyRepository { return repository ??= getDataConfig().sources.company === "mock" ? createMockCompanyRepository(getMockRuntime()) : createHttpCompanyRepository(getHttpClient()); }
 export const getDocumentBoxContext: CompanyRepository["getDocumentBoxContext"] = (...args) => getRepository().getDocumentBoxContext(...args);
@@ -35,6 +36,9 @@ export const getDocumentReuploadStatus: CompanyRepository["getDocumentReuploadSt
 export const getRegistrationProposal: CompanyRepository["getRegistrationProposal"] = (...args) => getRepository().getRegistrationProposal(...args);
 export const getIndustries: CompanyRepository["getIndustries"] = (...args) => getRepository().getIndustries(...args);
 export const createVerifiedCompany: CompanyRepository["createVerifiedCompany"] = (...args) => getRepository().createVerifiedCompany(...args);
+export const getCompanyProfilePhoto: CompanyRepository["getCompanyProfilePhoto"] = (...args) => getRepository().getCompanyProfilePhoto(...args);
+export const replaceCompanyProfilePhoto: CompanyRepository["replaceCompanyProfilePhoto"] = (...args) => getRepository().replaceCompanyProfilePhoto(...args);
+export const confirmCompanyProfilePhoto: CompanyRepository["confirmCompanyProfilePhoto"] = (...args) => getRepository().confirmCompanyProfilePhoto(...args);
 export const getMyCompanyOverview: CompanyRepository["getMyCompanyOverview"] = (...args) => getRepository().getMyCompanyOverview(...args);
 export const getCompanyConstructionCapabilities: CompanyRepository["getCompanyConstructionCapabilities"] = (...args) => getRepository().getCompanyConstructionCapabilities(...args);
 export const getCompanyPublicCertifications: CompanyRepository["getCompanyPublicCertifications"] = (...args) => getRepository().getCompanyPublicCertifications(...args);

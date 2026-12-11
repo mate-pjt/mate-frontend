@@ -15,6 +15,7 @@ import { createMockTeamManagement } from "./team-management-mock";
 import { createMockTeamInvitations } from "./team-invitation-mock";
 import { createMockCompanyMerge, mockMergeCompanyId } from "./company-merge-mock";
 import { createMockCompanyProfile } from "./company-profile-mock";
+import { createMockCompanyProfilePhoto } from "./company-profile-photo-mock";
 
 // Company metadata belongs to this source group, independently of bid metadata.
 const industries = [{ code: "0001", name: "토목공사업" }, { code: "0036", name: "정보통신공사업" }];
@@ -307,7 +308,7 @@ export function createMockCompanyRepository(runtime: MockRuntime): CompanyReposi
   }
   const { referencePositionName, ...team } = createMockTeamManagement(runtime, account => { const view = read(account).overview; return view.status === "connected" ? view.profile.companyId : null; }, account => { const state = read(account); state.overview = { status: "empty" }; write(account, state); });
   return {
-    ...team, ...createMockTeamInvitations(runtime, { ...team, referencePositionName }), ...createMockCompanyMerge(runtime, team), ...createMockCompanyProfile(runtime, team),
+    ...team, ...createMockTeamInvitations(runtime, { ...team, referencePositionName }), ...createMockCompanyMerge(runtime, team), ...createMockCompanyProfile(runtime, team), ...createMockCompanyProfilePhoto(runtime, team),
     async getDocumentBoxContext(access, signal) {
       const account = await mockAccount(runtime, access, "company", signal);
       const view = read(account).overview;
