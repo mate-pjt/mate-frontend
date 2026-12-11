@@ -45,7 +45,7 @@ src/data/
 | 설정 키 | 함께 전환하는 기능 | 공개 진입점 |
 | --- | --- | --- |
 | `auth` | 로그인 시작, 가입, 완료, 복원, 로그아웃 | `auth/client.ts` |
-| `bids` | 홈, 목록/metadata, 상세/첨부/관련/개찰/물품/참여업체 | `bids/server.ts` |
+| `bids` | 홈, 목록/metadata, 상세/첨부/관련/개찰/물품/참여업체/공개 정정 차수 | `bids/server.ts` |
 | `company` | 회사·업종 검색, 소속 신청/초대, 사업자번호, 증명서, 등록, 나의 회사, 회사 간 통합 사건 | `company/client.ts` |
 | `notifications` | 받은 알림 목록, 미확인 건수, 읽음, 선택·전체 수동 삭제, 변경 신호 | `notifications/client.ts` |
 | `bidAlerts` | 공고별 알림 조회·설정·해제, 본인의 등록 공고 전체·분류별 목록과 선택·전체 해제 | `bid-alerts/client.ts` |
@@ -108,6 +108,8 @@ src/data/
 ### 현재 도메인 동작
 
 - 입찰: 유효한 숫자 ID·분류번호·별도 코드/라벨, 검색/필터/페이지, 금액/날짜/nullable, 부분 실패, 로컬 첨부, 개찰 참여업체·물품 페이지. 홈은 동일 목록의 첫 9개 행이다. 관련 mock은 [POL-30 v1](../development/figma-v01/tasks/POL-30.md#pol-30-contract)의 정확 공식 코드/우선순위·기준/후보 상태·실제 target 분류·게시일 정렬·추정가격+VAT를 적용한다. 공개 server는 프로세스 시작 시 생성한 불변 fixture를 요청별 Repository에 복사하고 조회 Clock만 전진시킨다. [DEV-61 검증](../development/figma-v01/tasks/DEV-61.md#dev-61-verification)은 로컬 mock/HTTP 대역이며 실제 QA-03의 차단을 해소하지 않는다. 과거 `Bid[]` 계약/fixture는 제거했다.
+- [DEV-13](../development/figma-v01/tasks/DEV-13.md#dev-13-brief)은 기존 bids server의 `getBidCorrectionRounds`로 동일 번호의 공개 수집 차수를 조회한다. 목록은 서버 순서·현재 ID·원본 차수·날짜의 출처를 보존한다. HTTP mapper는 상세의 원본 번호·차수로 응답과 현재 행을 검증하며 손상된 행·중복·404는 이력 구간 오류로 전달한다. 이 GET은 페이지·분류 query·자격 증명이 없고 `no-store`다. API 실패는 명시 재시도로 처리한다.
+- bids의 `correction-rounds` mock 시나리오는 차수 간격과 분류 차이, 취소 공개본 및 비공개·삭제 경계를 합성한다. 기본 mock은 현재 차수 하나를 제공한다. 조회 결과는 계정 저장소를 사용하지 않는다. [HTTP 대역·mock·공개 개발 QA](../qa/bid-detail.md#dev-13-history-qa)
 - 받은 알림은 25건(첫 20건/다음 5건), 읽음·삭제와 미확인 건수 공유, 빈/오류 시나리오를 제공한다. 합성 공고/분류·현재 계정 회사·목적지 없는 알림을 제공한다. HTTP와 mock 복원 경계는 actionPath를 허용 경로 또는 null로 전달하며 이전 탭 snapshot의 누락/위험 경로를 보완해 읽음 이력을 유지한다. mock의 `deletedAt`은 기존 계정 공간의 선택 필드이며, 최초 삭제 시각과 기존 읽음 상태를 보존한다. 구독은 계정·공고별로 설정·해제·복원한다.
 - 개인 필터 Repository는 전체 내부 모델 저장/URL 왕복, expectedVersion 충돌과 초기화 계약을 유지한다. 명시적 reset은 회사 가져오기 가능 여부를 보존한 빈 `SAVED`를 남겨 회사 기본값 자동 재적용을 막는다. 첫 저장 version1·조건 변경 시 증가하며 이미 빈 `SAVED`의 reset replay는 version을 유지한다. [DEV-63 검증](../development/figma-v01/tasks/DEV-63.md#dev-63-verification)은 mock/HTTP 대역/실제 Next 결과이며 실제 API QA-10 차단은 별도다. 현재 목록 화면은 [DEV-09 후속 사용자 교정](../development/figma-v01/tasks/DEV-09.md#dev-09-ui-cleanup-brief)에 따라 계정 저장/계정 초기화·통상 저장/성공/빈 조건 안내를 제공하지 않는다. ‘내 맞춤’ 클릭마다 공개 client의 최신 GET snapshot/filter를 받아 목록에 수동 적용하며 초기 표시 snapshot을 적용값으로 재사용하지 않는다. 일반/personal URL의 전체 조건을 canonical 비교하고 query/page/size는 제외한다. 중복 조회를 막고 탐색 의도/계정/URL/화면 종료에서 늦은 응답을 폐기한다. 최신 빈 조건은 안내 없이 현재 목록을 유지하고 조회 실패는 오류를 안내하며 다음 명시 클릭으로 재시도한다. 이 화면에서 계정 PUT/reset은 호출하지 않으며 기존 서버의 SAVED→COMPANY_DEFAULT→EMPTY_DEFAULT 계약·계정 데이터는 변경하지 않는다. 회사 전용 조회로의 전환은 별도 정책/계약 확인 대상이다.
 - 이메일: 대체 수신처 mock은 첫 `1234`부터 발급 순서로 합성 번호를 계산한다. 3분 만료, 계정별 진행 요청의 시작·재전송 공통 60초 대기, 다섯 번째 오입력 차단을 적용하고 재전송에서 ID와 번호를 교체한다. 구형 탭 요청의 시각은 발송 시점으로부터 보정하며 수신 주소와 독립 ON/OFF 값을 보존한다. 최신 인증 성공에서 합성 수신처를 적용한다. [실행 가이드](../development/repositories.md#4-가상-계정회사이메일-사용) · [DEV-41](../development/figma-v01/tasks/DEV-41.md#dev-41-brief)

@@ -1,5 +1,19 @@
+export type BidNoticeSourceKey = {
+  readonly noticeNo: string;
+  readonly round: string | null;
+};
+
+export type BidCorrectionRound = {
+  readonly id: string;
+  readonly sourceKey: { readonly noticeNo: string; readonly round: string };
+  readonly changedOn: string | null;
+  readonly publishedOn: string | null;
+  readonly current: boolean;
+};
+
 export type BidDetail = {
   readonly id: string;
+  readonly sourceKey: BidNoticeSourceKey;
   readonly classificationNo: string | null;
   readonly classifications: readonly string[];
   readonly noticeNumber: string;

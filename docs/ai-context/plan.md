@@ -418,3 +418,7 @@ DEV-08 범위의 나의 회사 조회를 연결했다. 회사 정보 조회 권�
 ## 2026-12-09 KST · DEV-35 받은 통합 요청 검토
 
 받은 통합 사건에서 팀원 단건·묶음 결정, 회사 정보의 네 가지 요약·일괄 결정과 최신 대표자 승인을 연결했다. 자동 검사와 실제 Next 목업·HTTP 대역 결과를 남겼으며, 실제 MERGE-05~08은 공동 QA의 합성 사건·역할별 권한·실행 식별자와 범위를 기다린다. [Brief](../development/figma-v01/tasks/DEV-35.md#dev-35-brief) · [로컬 QA](../qa/company-merge.md#dev-35-local-qa) · [현재 상태와 다음 작업](../development/figma-v01/README.md)
+
+## 2026-12-11 KST · DEV-13 공개 정정 차수
+
+기존 공고 상세에서 [POL-08](../development/figma-v01/tasks/POL-08.md#pol-08-contract)의 전용 조회와 같은 탭 공고 전체 이동을 연결했다. 공개 개발 API에서 단일·복수 차수와 선택·복귀를 확인했고, 실제 재현 자료가 필요한 권한과 오류 사례는 공동 QA에 남겼다. [검증 근거](../qa/bid-detail.md#dev-13-history-qa) · [현재 상태와 다음 작업](../development/figma-v01/README.md)

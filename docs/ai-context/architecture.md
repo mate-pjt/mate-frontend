@@ -51,6 +51,7 @@ tests/                 # Node 기반 계약·경계·회귀 테스트
 - Next.js App Router is used under `src/app`.
 - Root layout imports `SiteHeader`, local Pretendard font, site config, and `globals.css`.
 - RootLayout은 하위 페이지의 본문 `<main>`을 제공한다. 입찰 상세와 목록·상세 공용 오류는 그 안에서 레이아웃 래퍼와 페이지 제목을 렌더링한다. [DEV-54 접근성 QA](../qa/bid-detail.md#dev-54-local-qa)
+- [DEV-13](../development/figma-v01/tasks/DEV-13.md#dev-13-brief)의 `/bids/[bidId]`는 상세 본문과 별도 Suspense 경계에서 공개 정정 차수를 읽는다. 같은 읽기를 재시도하는 Server Function을 제공한다. 공용 `CorrectionPopup`의 기본 콘텐츠는 호출자가 공급한다. 상세에서 확인하면 같은 탭에서 대상 공고 전체 문서를 열고, 뒤로 가기로 복원된 문서는 원래 URL로 갱신한다. [상세 브라우저 QA](../qa/bid-detail.md#dev-13-history-qa)
 - [DEV-56](../development/figma-v01/tasks/DEV-56.md#dev-56-brief)의 공통 헤더는 인증 nickname+‘님’과 기존 Figma 아이콘에서 `/my`로 이동한다. 이름 null/공백은 아이콘만·접근성 이름 ‘설정 및 관리’, 세션 loading/error/retry는 별도 표시다. 회사명/이메일 유추나 회사 조회는 없으며 로그아웃은 기존 `/my` 메뉴에 둔다. 실제 일반 QA와 준비되지 않은 특수 사례는 [헤더 QA](../qa/my-settings-home.md#dev-56-header-qa)에서 구분한다.
 - `/my`의 계정 관리 카드는 [DEV-38](../development/figma-v01/tasks/DEV-38.md#dev-38-brief)의 `/my/settings/account`로 연결한다. 인접 알림 설정의 상세 레이아웃을 따르고, 현재 세션의 연락용 이메일을 회사 소속과 관계없이 클라이언트에서 읽는다. 쓰기·별도 인증·탈퇴는 각각 소유 정책의 후속 범위다. [POL-17 D1](../development/figma-v01/tasks/POL-17.md#pol-17-contract)
 - `/my/bid-alerts`는 기존 사이드메뉴·입찰공고 카드·페이지 컴포넌트를 사용한다. 본인 세션의 목록과 탭 건수는 `bidAlerts`에서 읽고, 카드의 공개 보조 정보는 `bids` 서버 Repository에서 읽는다. URL은 1부터 페이지를 표시하며 상세에서 돌아오면 목록을 새로 읽는다. [DEV-04 설계](../development/figma-v01/tasks/DEV-04.md#dev-04-brief)

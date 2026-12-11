@@ -12,7 +12,7 @@ const getRepositories = cache(() => {
   const mock = config.sources.bids === "mock" ? createMockBidRepository(Date.now, config.scenarios.bids, mockFixtures) : null;
   return { list: mock ?? createHttpBidListRepository(config.apiEnvironment), detail: mock ?? createHttpBidDetailRepository(config.apiEnvironment) };
 });
-import type { BidDetailQuery, BidListQuery } from "./contracts";
+import type { BidCorrectionRoundsQuery, BidDetailQuery, BidListQuery } from "./contracts";
 
 export async function getHomeBids() {
   const result = await getRepositories().list.getBidList({
@@ -34,6 +34,10 @@ const cachedBidDetail = cache((id: string, classificationNo: string | null, item
 
 export function getBidDetail(query: BidDetailQuery) {
   return cachedBidDetail(query.id, query.classificationNo, query.itemPage, query.resultId, query.participantsPage);
+}
+
+export function getBidCorrectionRounds(query: BidCorrectionRoundsQuery) {
+  return getRepositories().detail.getBidCorrectionRounds(query, AbortSignal.timeout(10_000));
 }
 
 export function getBidNoticeCardDetails(id: string) {

@@ -4,6 +4,7 @@ import type { CommonResponse } from "./api-types";
 import type { BidDetailRepository } from "./contracts";
 import {
   mapAttachments,
+  mapBidCorrectionRounds,
   mapBidDetail,
   mapBidNoticeCardDetails,
   mapParticipantPage,
@@ -13,6 +14,7 @@ import {
 } from "./detail-api-mapper";
 import type {
   BidNoticeAttachmentListDto,
+  BidNoticeCorrectionRoundListDto,
   BidNoticeDetailDto,
   BidNoticePurchaseItemDto,
   BidNoticeResultsDto,
@@ -26,6 +28,13 @@ const publishedResultStatuses = new Set(["OPENED", "AWARD_PENDING", "AWARDED", "
 export function createHttpBidDetailRepository(apiBaseUrl: string, fetcher: typeof fetch = (...args) => fetch(...args)): BidDetailRepository {
 
   const repository: BidDetailRepository = {
+    getBidCorrectionRounds(query, signal) {
+      return section(async () => {
+        if (!validId(query.id)) throw new Error("공고 ID가 올바르지 않습니다.");
+        const data = await getData<BidNoticeCorrectionRoundListDto>(`/api/v1/bid-notices/${query.id}/correction-rounds`, false, signal);
+        return mapBidCorrectionRounds(data, query);
+      });
+    },
     async getBidDetail(query) {
       const base = `/api/v1/bid-notices/${query.id}`;
       const detailDto = await getDetailDto(query.id, query.classificationNo);
@@ -100,15 +109,16 @@ export function createHttpBidDetailRepository(apiBaseUrl: string, fetcher: typeo
     return detail;
   }
 
-  function getData<T>(path: string): Promise<T>;
+  function getData<T>(path: string, allowNotFound?: false, signal?: AbortSignal): Promise<T>;
   function getData<T>(path: string, allowNotFound: true): Promise<T | null>;
-  async function getData<T>(path: string, allowNotFound = false): Promise<T | null> {
+  async function getData<T>(path: string, allowNotFound = false, signal?: AbortSignal): Promise<T | null> {
     let response: Response;
     try {
       response = await fetcher(`${apiBaseUrl}${path}`, {
         headers: { Accept: "application/json" },
         cache: "no-store",
         credentials: "omit",
+        ...(signal ? { signal } : {}),
       });
     } catch {
       throw new Error("입찰공고 서버에 연결하지 못했습니다.");

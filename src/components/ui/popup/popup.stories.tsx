@@ -47,11 +47,17 @@ export const Alarm: Story = {
     ),
 };
 
+const correctionItems = [
+    { id: "third", title: "차수 005", date: "변경일 2026.05.27", current: true },
+    { id: "second", title: "차수 002", date: "공고일 2026.05.24" },
+    { id: "origin", title: "차수 000", date: "날짜 미확인" },
+];
+
 export const Correction: Story = {
     render: () => (
         <div className="flex flex-col gap-5">
-            <CorrectionPopup selectedId="third" />
-            <CorrectionPopup selectedId="second" />
+            <CorrectionPopup confirmDisabled items={correctionItems} selectedId="third" />
+            <CorrectionPopup items={correctionItems} selectedId="second" />
         </div>
     ),
 };
