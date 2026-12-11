@@ -139,3 +139,13 @@
 ## Git 전달 범위
 
 - 2026-12-11 사용자의 [이번 승인](#dev-45-gate-20261211)을 문서 검증과 리뷰를 통과한 차단·재개 기록의 전달에 적용한다. [이번 PR의 최종 head·CI·리뷰·병합 기록](https://github.com/mate-pjt/mate-frontend/pulls?q=is%3Apr+head%3Adocs%2Fdev-45-company-filter-import-readiness)에서 문서의 main 반영을 확인한다. Chromatic 예외는 이번 PR의 월간 한도 문제에 적용된다. 제품 구현과 실제 CIMP는 위 재개 조건을 따른다.
+
+<a id="dev-45-retired"></a>
+
+## 2026-12-11 KST · 사용자 폐기 결정
+
+- 사용자는 현행 웹의 `내 맞춤` 조회·목록 적용을 확인한 뒤 “보류가 아니고 폐기할 순 없니?”라고 요청했다. 이를 DEV-45의 별도 회사 조건 가져오기·계정 필터 전체 교체를 웹 실행 범위에서 철회하는 결정으로 적용한다. 이후 선정 상태는 [WBS](../README.md)가 관리한다.
+- 전체공고의 기준은 Figma의 단일 [`내 맞춤` 버튼](https://www.figma.com/design/Eayi1SWD8Xq8tGBmlp5SV2/?node-id=2991-44775)과 서버 조회 응답의 목록 적용이다. 백엔드는 개인 저장값을 우선하고, 저장값이 없으면 활성 소속 회사의 지역·활성 업종·희망금액을 투영한다. 프론트는 최신 GET에 받은 값을 목록에 적용한다. 사용자가 앞서 승인한 읽기 전용 팀원의 개인 공고 검색용 희망금액 범위는 당시 결정으로 남긴다. [프론트 조회·적용](../../../../src/components/bids/bid-list-client.tsx) · [백엔드 조회](https://github.com/mate-pjt/mate-backend/blob/f246c5a4610d2a7e26437e566bd7bf00787b1e6c/mate-api/src/main/java/kr/co/mate/mate_api/application/service/bid/personalfilter/PersonalBidNoticeFilterService.kt#L40-L53)
+- POL-22의 당시 저장 정책, 확인 회사·빈 조건 보호를 기록한 PR #162, L11 매핑과 [CIMP 10건](../../../qa/personal-bid-filter.md#dev-45-retirement-qa)의 시나리오·미실행 결과를 보존한다. Figma 화면을 복원한 뒤 별도로 실행한 루프백 브라우저 검증의 도구 출력에서 `내 맞춤` 클릭이 GET과 목록 적용으로 이어지고 가져오기 POST 0건·개인 버전 유지임을 확인했다. 실제 개발 서버의 인증 업무 호출과 CIMP 통합 검증은 미실행이다.
+- 시작점은 깨끗한 main과 origin/main의 `0242832126678c161f507563817f8e0ed064b31e`다. 중간 UI와 API 어댑터를 작성했던 `feat/dev-45-company-filter-import`의 미커밋 초안은 기존 작업트리에 보존했다. 이번 Git 전달은 승인된 Task의 폐기·QA·인계 문서에 적용한다. [폐기 문서의 검토](../reviews/DEV-45.md#dev-45-retirement-review) · [폐기 기록 전달 PR](https://github.com/mate-pjt/mate-frontend/pulls?q=is%3Apr+head%3Adocs%2Fdev-45-retire-company-filter-import)
+- 다음 작업은 기존 인계 후보 DEV-37이다. DEV-35가 main에 반영됐고 원본 회사가 거절 사유를 읽는 계약이 게시됐다. 첫 행동은 사건 전체 거절과 원본 제안 거절을 구분하고 G03 및 양측 조회 권한·결측·기한을 기존 MERGE-13~16에 대조하는 것이다. DEV-37의 요구사항 확인은 해당 작업에서 진행한다. [선정과 첫 행동](#dev-45-handoff)

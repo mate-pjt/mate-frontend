@@ -85,3 +85,65 @@ DEV-45 기록·WBS·개인 필터 QA·이 리뷰를 갱신했다. 기준선과 �
 - **Documentation Update Check** · 계약 근거와 재개 조건, QA, WBS의 갱신이 충분하다. 기존 커버리지와 공통 컨텍스트의 책임은 보존돼 있다.
 - **Review freshness** · 이 결과는 1차 diff에 적용된다. 이 보고를 추가한 diff의 문서 검사와 두 리뷰는 전달 전에 다시 확인한다. 최종 head와 재검토 결과는 [PR](../tasks/DEV-45.md#dev-45-delivery)에 연결한다.
 - **Developer follow-up** · 백엔드·정책 소유자가 확정한 가져오기 권한 및 서버 적용, 실제 QA 승인·자원과 복구 근거를 확보해야 한다.
+
+<a id="dev-45-retirement-review"></a>
+
+## 2026-12-11 KST · 폐기 기록 검증과 리뷰
+
+[사용자 폐기 결정](../tasks/DEV-45.md#dev-45-retired)에 따라 문서 변경을 기존 요구사항·정책·Git 시작점·현행 `내 맞춤`에 대조한다. 대상은 WBS, 상태 정의, DEV-45 이력, 연결표, 개인 필터 QA, 공통 계획과 이 기록이다.
+
+### Context Audit Report
+
+**결론** · 현재 문서 범위 PASS. 착수 시점의 WBS 집계 문장이 실제 표와 달라, 이번 상태 전환을 적용한 실제 114개 행에서 다시 계산했다.
+
+| 문서 | 정합성 |
+| --- | --- |
+| `base.md` | `pnpm@11.3.0`, Node 기준, lockfile과 8개 package scripts는 기존 근거와 일치한다. |
+| `architecture.md` | 입찰 목록의 `내 맞춤`과 최신 조회·수동 적용 경로는 main의 코드와 일치한다. |
+| `data-access.md` | 공개 client와 GET, 개인 저장 내역 우선 계약은 이번 문서의 범위와 일치한다. 7개 공급원과 런타임 경계에는 코드 변경이 없다. |
+| `plan.md` | POL-22의 당시 정책을 보존했다. 최신 제품 범위와 WBS 상태 참조를 추가했다. |
+| `harness.md` | 계획·검증·리뷰와 verifier 역할은 기존과 같다. 폐기 상태와 선정 기준은 WBS 및 workflow가 소유한다. |
+| `ai-failures.md` | 화면 기준을 대조한 이력을 DEV-45 기록에 연결했다. 이번 문서 정리에서 새 재발 방지 규칙이 필요한 실패는 확인되지 않았다. |
+
+### Documentation Update Check
+
+- DEV-45 폐기를 WBS에만 최신 상태로 반영하고, 상태 정의와 실행 후보 선정 기준을 동기화했다. L11의 연결, POL-22의 당시 결정, PR #162의 검토와 CIMP 미실행 이력을 보존했다.
+- 현재 후보 DEV-37과 첫 행동을 확인했다. 공통 컨텍스트에서는 제품 범위를 다루는 계획만 갱신했다. 공통 스크립트·구조·데이터 접근·하네스 구성 변경은 없다.
+
+### 문서 검증
+
+Python 3 검사로 대상 Markdown만 변경됐는지 확인했다. 상대 링크·앵커, WBS 상태 114개·선행 156개와 기존 DEV-37 인계, 79개 원본 연결, CIMP 열과 QA-10 이력, Markdown 표 및 `git diff --check`를 대조했다. 로컬 앱 test/lint/build/Storybook과 실제 API는 문서 범위에 따른 미실행이다.
+
+### AI Review
+
+#### 리뷰 요약
+
+문서 범위 PASS. 사용자 폐기 결정과 HEAD의 조회·적용 동선을 대조하고 제품 실행과 문서 전달의 판정을 분리했다.
+
+#### 발견된 문제
+
+문서 diff에 미해결 Blocker·Major·Minor 없음. 기존 WBS 숫자와 표의 차이는 최신 행을 기준으로 동기화했다.
+
+#### 누락된 검증
+
+새 브라우저나 실제 업무 API 검증을 수행하지 않았다. 앞선 루프백 대역에서 본 단일 `내 맞춤` 동작은 근거로 인용했다. CIMP-01~10은 기존 미실행과 함께 보존했다.
+
+#### 문서 갱신 필요 여부
+
+WBS·workflow·작업 기록·연결표·QA·공통 계획·검토 기록을 동기화했다. 기준선 원본과 다른 Task 행은 기존 이력을 유지한다.
+
+#### 개발자 확인 필요
+
+문서 전달을 막는 추가 정책 결정 없음. DEV-37의 실제 권한·응답·합성 사례 검증은 자체 Gate에서 진행한다.
+
+#### 추천 수정 방향
+
+현행 제품의 `내 맞춤` 기준과 QA-10을 사용한다. 폐기 근거를 WBS, 작업 기록과 QA 링크에서 함께 추적한다.
+
+### 독립 verifier
+
+- **Result** · 1차 문서 범위 PASS. staged diff SHA-256 `17534b326988fb96689f75be5d4fd7b7cd5e75d273454bd995b09b3fda4ca9bf`.
+- **Summary / Verification** · Figma 버튼, main의 GET·목록 적용, PR #162와 미커밋 초안 보존을 대조했다. 독립 Python 3 문서 검사와 `git diff --cached --check`를 통과했다. CIMP·실제 API는 미실행이다.
+- **Issues** · Blocker와 Major 없음. L11의 연결표 설명을 직전 D10 설명과 구분하라는 Minor는 L11 제목을 추가해 반영했다.
+- **Documentation Update Check** · 현재 웹 범위, 폐기 상태, 79개 원본 연결, WBS 선행과 DEV-37 인계, QA 이력의 연결을 확인했다.
+- **Review freshness / Developer follow-up** · 연결표 구획, 화면 복원 뒤 검증 시점과 이번 리뷰 기록을 반영한 뒤 두 리뷰를 재실행한다. 전달과 앱 상태를 막는 추가 정책 결정은 없다.
