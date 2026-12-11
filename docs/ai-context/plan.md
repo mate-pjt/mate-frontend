@@ -59,6 +59,8 @@ Figma `메이트 v0.1` 대조 이후의 **현재/다음 작업과 상태는 [기
 
 ### Completed
 
+- 2026-12-11: 회사 프로필 사진의 로컬 검증을 [DEV-21 작업 기록](../development/figma-v01/tasks/DEV-21.md#dev-21-verification)에 연결했다. 실제 계정과 저장소 QA는 공동 일정에서 확인한다. 현재 작업 상태는 WBS를 따른다.
+
 - AI harness v0.1 baseline is accepted as the Mate team baseline for AI-assisted feature work.
 - 2026-06-25: Ran a Figma-driven shared UI task (`SelectBox` / `SelectMenu`) through `$feature-workflow` -> verifier -> `$ai-review`; `pnpm lint` and `pnpm build` passed.
 - 2026-06-26: Clarified that Review Gate may run the read-only verifier subagent without separate user confirmation when verifier is required.

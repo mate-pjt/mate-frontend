@@ -1,0 +1,267 @@
+{
+  "dateKst": "2026-12-11",
+  "runtime": {
+    "next": "16.2.9",
+    "node": "22.20.0",
+    "pnpm": "11.3.0",
+    "browser": "Aside browser (Chromium)",
+    "widths": [
+      320,
+      390,
+      1440
+    ]
+  },
+  "fixture": "Synthetic loopback API and separate storage origin. Only non-identifying request counts and checked outcomes are recorded.",
+  "httpDouble": [
+    {
+      "label": "save-reload-keyboard",
+      "pass": true,
+      "result": [
+        "RESULT: save-reload-keyboard PASS"
+      ],
+      "state": {
+        "mode": "ok",
+        "counts": {
+          "company_get": 6,
+          "permission": 17,
+          "photo_get": 4,
+          "issue": 1,
+          "storage_put": 1,
+          "confirm": 1
+        },
+        "photo": "new"
+      }
+    },
+    {
+      "label": "invalid-and-mobile",
+      "pass": true,
+      "result": [
+        "RESULT: invalid-and-mobile PASS"
+      ],
+      "state": {
+        "mode": "ok",
+        "counts": {
+          "company_get": 4,
+          "permission": 14,
+          "photo_get": 2
+        },
+        "photo": "old"
+      }
+    },
+    {
+      "label": "maximum-first-upload",
+      "pass": true,
+      "result": [
+        "RESULT: maximum-first-upload PASS"
+      ],
+      "state": {
+        "mode": "empty",
+        "counts": {
+          "company_get": 4,
+          "permission": 12,
+          "issue": 1,
+          "storage_put": 1,
+          "confirm": 1,
+          "photo_get": 1
+        },
+        "photo": "new"
+      }
+    },
+    {
+      "label": "storage-fail",
+      "pass": true,
+      "result": [
+        "RESULT: storage-fail PASS"
+      ],
+      "state": {
+        "mode": "storage-fail",
+        "counts": {
+          "company_get": 4,
+          "permission": 13,
+          "photo_get": 3,
+          "issue": 2,
+          "storage_put": 2,
+          "confirm": 1
+        },
+        "photo": "new"
+      }
+    },
+    {
+      "label": "expired",
+      "pass": true,
+      "result": [
+        "RESULT: expired PASS"
+      ],
+      "state": {
+        "mode": "expired",
+        "counts": {
+          "company_get": 4,
+          "permission": 13,
+          "photo_get": 3,
+          "issue": 2,
+          "storage_put": 1,
+          "confirm": 1
+        },
+        "photo": "new"
+      }
+    },
+    {
+      "label": "final-503",
+      "pass": true,
+      "result": [
+        "RESULT: final-503 PASS"
+      ],
+      "state": {
+        "mode": "final-503",
+        "counts": {
+          "company_get": 4,
+          "permission": 13,
+          "photo_get": 3,
+          "issue": 1,
+          "storage_put": 1,
+          "confirm": 2
+        },
+        "photo": "new"
+      }
+    },
+    {
+      "label": "uncertain",
+      "pass": true,
+      "result": [
+        "RESULT: uncertain PASS"
+      ],
+      "state": {
+        "mode": "uncertain",
+        "counts": {
+          "company_get": 5,
+          "permission": 13,
+          "photo_get": 3,
+          "issue": 1,
+          "storage_put": 1,
+          "confirm": 1
+        },
+        "photo": "new"
+      }
+    },
+    {
+      "label": "uncertain-check-error",
+      "pass": true,
+      "result": [
+        "RESULT: uncertain-check-error PASS"
+      ],
+      "state": {
+        "mode": "uncertain-check-error",
+        "counts": {
+          "company_get": 6,
+          "permission": 14,
+          "photo_get": 3,
+          "issue": 1,
+          "storage_put": 1,
+          "confirm": 1,
+          "read_error": 1
+        },
+        "photo": "new"
+      }
+    },
+    {
+      "label": "read-fail",
+      "pass": true,
+      "result": [
+        "RESULT: read-fail PASS (isolated rerun)"
+      ],
+      "state": {
+        "mode": "read-fail",
+        "counts": {
+          "company_get": 3,
+          "permission": 9,
+          "photo_get": 3,
+          "issue": 1,
+          "storage_put": 1,
+          "confirm": 1
+        },
+        "photo": "new"
+      }
+    },
+    {
+      "label": "viewer",
+      "pass": true,
+      "result": [
+        "RESULT: viewer PASS"
+      ],
+      "state": {
+        "mode": "viewer",
+        "counts": {
+          "company_get": 4,
+          "permission": 10,
+          "photo_get": 2
+        },
+        "photo": "old"
+      }
+    },
+    {
+      "label": "auth-denied",
+      "pass": true,
+      "result": [
+        "RESULT: auth-denied PASS"
+      ],
+      "state": {
+        "mode": "auth-denied",
+        "counts": {
+          "company_get": 4,
+          "permission": 11,
+          "photo_get": 2,
+          "issue": 1,
+          "storage_put": 1,
+          "confirm": 1
+        },
+        "photo": "old"
+      }
+    },
+    {
+      "label": "stall",
+      "pass": true,
+      "result": [
+        "RESULT: stall PASS"
+      ],
+      "state": {
+        "mode": "stall",
+        "counts": {
+          "company_get": 2,
+          "permission": 6,
+          "photo_get": 1,
+          "issue": 1,
+          "storage_put": 1
+        },
+        "photo": "old"
+      }
+    }
+  ],
+  "mock": [
+    {
+      "label": "replace-and-reload",
+      "pass": true,
+      "result": "Synthetic photo rendered and restored from the same tab; sign-out removed protected data."
+    },
+    {
+      "label": "account-isolation",
+      "pass": true,
+      "result": "The second virtual account did not inherit the first account's saved photo."
+    }
+  ],
+  "hybrid": {
+    "label": "mock-company-api-auth",
+    "pass": true,
+    "result": "Authentication used the HTTP double. Mock company viewer had no edit control; API company/photo request counters stayed empty."
+  },
+  "visual": {
+    "path": "company-photo-390.jpg",
+    "viewportCssPixels": 390,
+    "buttonHeightCssPixels": 48,
+    "subject": "Synthetic company and photo"
+  },
+  "liveBusinessApi": {
+    "executed": 0,
+    "pass": 0,
+    "notes": "Joint QA: running build identity, approved synthetic accounts/company/images, actual storage CORS, retention and recovery."
+  }
+}

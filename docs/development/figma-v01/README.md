@@ -6,8 +6,9 @@
 | --- | --- |
 | 갱신일 | 2026-12-11 KST |
 | 현재 작업 | — |
-| 다음 작업 | [DEV-21 · 회사 프로필 이미지 변경](tasks/DEV-21.md#dev-21-dev-13-handoff) |
-| 다음 첫 행동 | POL-12 D2와 현재 프로필 이미지 조회·교체 계약을 대조해 편집 권한, 기존 이미지와 실패 복구 범위를 자체 Brief에 정리한다. [선정 근거](tasks/DEV-13.md#dev-13-handoff) |
+| 다음 작업 | [DEV-36 · 통합 전체/일부 승인·완료](tasks/DEV-36.md) |
+| 다음 첫 행동 | DEV-35 검토 결과와 POL-16 G03을 기준으로 전체·부분 승인 및 명시 최종화의 계약·권한·revision을 자체 Brief의 근거로 정리한다. [선정 이유](tasks/DEV-21.md#dev-21-handoff) |
+| DEV-21 검증 근거 | 회사 사진 조회와 권한별 JPG/PNG 업로드·교체를 연결했다. 실제 CUPD-15/17/18과 저장소는 공동 QA에 있다. [로컬 QA](../../qa/my-company.md#dev-21-local-qa) · [검토](reviews/DEV-21.md#dev-21-review) · [Git 전달](tasks/DEV-21.md#dev-21-delivery) |
 | DEV-13 검증 근거 | 같은 원본 공고번호의 공개 차수와 대상 상세 선택을 연결했다. 공개 개발 API의 복수·단일 및 뒤로 가기를 확인했다. 실제 공개 상태 변경·강제 오류는 공동 QA에 있다. [공개 상세 QA](../../qa/bid-detail.md#dev-13-history-qa) · [리뷰](reviews/DEV-13.md#dev-13-review) |
 | DEV-05 검증 근거 | 등록 공고의 현재 페이지 선택·일괄 해제, 별도 전체 확인, 실제 변경 수와 실패 뒤 재조회를 연결했다. 실제 MBAL-04~08은 공동 QA에 있다. [로컬 QA](../../qa/my-bid-notice-alerts.md#dev-05-local-qa) · [검토](reviews/DEV-05.md#dev-05-review) · [Git 전달](tasks/DEV-05.md#dev-05-delivery) |
 | DEV-04 검증 근거 | 마이페이지에서 전체·분류별 목록과 페이지를 조회하고 상세 변경 뒤 재조회한다. 실제 MBAL-01~03은 공동 QA에 있다. [로컬 QA](../../qa/my-bid-notice-alerts.md#dev-04-local-qa) · [검토](reviews/DEV-04.md#dev-04-review) · [Git 전달](tasks/DEV-04.md#dev-04-delivery) |
@@ -285,7 +286,7 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 | [DEV-18 · 최신 회사정보 불러오기·차이 비교](tasks/DEV-18.md) | 개발 | P2 | 대기 | U02 | [POL-12](tasks/POL-12.md) / [DEV-17](tasks/DEV-17.md) |
 | [DEV-19 · 선택한 회사정보 적용·충돌 처리](tasks/DEV-19.md) | 개발 | P2 | 대기 | U02 | [DEV-18](tasks/DEV-18.md) |
 | [DEV-20 · 회사 정보 직접 편집·저장](tasks/DEV-20.md#dev-20-readiness-20261209) · **기본정보 PUT 제공·기존 회사 평가액/인증 일괄 저장 대기** | 개발 | P2 | 차단 | U03 | [POL-12](tasks/POL-12.md) / [DEV-08](tasks/DEV-08.md) |
-| [DEV-21 · 회사 프로필 이미지 변경](tasks/DEV-21.md#dev-21-dev-13-handoff) · **업로드·교체 계약 게시·다음 요구사항 확인** | 개발 | P2 | 준비 | U03 | [POL-12](tasks/POL-12.md) / [DEV-08](tasks/DEV-08.md) |
+| [DEV-21 · 회사 프로필 이미지 변경](tasks/DEV-21.md#dev-21-verification) · **승인된 로컬 범위 검증 완료·실제 교체는 공동 QA** | 개발 | P2 | 완료 | U03 | [POL-12](tasks/POL-12.md) / [DEV-08](tasks/DEV-08.md) |
 | [POL-13 · 서류함 생명주기·접근·삭제 계약](tasks/POL-13.md) | 정책 결정 | P2 | 완료 | F01, F02, F03, F04 | [DOC-001](tasks/DOC-001.md) |
 | [DEV-22 · 가입 후 서류함 목록·보유/만료 상태](tasks/DEV-22.md) | 개발 | P2 | 완료 | F01 | [POL-13](tasks/POL-13.md) |
 | [DEV-23 · 서류 상세·이력·다운로드](tasks/DEV-23.md) | 개발 | P2 | 완료 | F02 | [DEV-22](tasks/DEV-22.md) |
@@ -314,7 +315,7 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 | [POL-16 · 회사 간 통합·부분 승인·충돌 정책](tasks/POL-16.md#pol-16-contract) · **정책·문서 범위** | 정책 결정 | P2 | 완료 | G01, G02, G03 | [POL-12](tasks/POL-12.md) / [POL-14](tasks/POL-14.md) |
 | [DEV-34 · 회사 간 통합 요청 발송·상태](tasks/DEV-34.md#dev-34-close) · **로컬 통과·실제 4사례 차단** | 개발 | P2 | 완료 | G01 | [POL-16](tasks/POL-16.md) / [DEV-28](tasks/DEV-28.md) |
 | [DEV-35 · 받은 통합 요청의 단계별 검토](tasks/DEV-35.md#dev-35-verification) · **로컬 검증 완료·실제 4차단** | 개발 | P2 | 완료 | G02 | [DEV-34](tasks/DEV-34.md) / [DEV-08](tasks/DEV-08.md) |
-| [DEV-36 · 통합 전체/일부 승인·완료](tasks/DEV-36.md) | 개발 | P2 | 대기 | G03 | [DEV-35](tasks/DEV-35.md) |
+| [DEV-36 · 통합 전체/일부 승인·완료](tasks/DEV-36.md) | 개발 | P2 | 준비 | G03 | [DEV-35](tasks/DEV-35.md) |
 | [DEV-37 · 통합 요청 거절·상태 갱신](tasks/DEV-37.md#dev-37-readiness-20261209) · **원본 회사의 사유 조회 확인·권한과 실행 대응 검증 선행** | 개발 | P2 | 차단 | G03 | [DEV-35](tasks/DEV-35.md) |
 
 ## 7. 계정·설정·정책 보완
@@ -947,3 +948,8 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 
 - DEV-13은 정정 차수 팝업과 대상 전체 공고 선택·복귀를 연결했다. 두 크기의 브라우저, 대역과 mock, 실제 개발 API의 공개 단일·복수 차수 및 부재를 확인했다. 리뷰를 통과했고 실제 권한·오류 재현은 기존 공동 QA 조건을 따른다. [검증](tasks/DEV-13.md#dev-13-verification) · [리뷰](reviews/DEV-13.md#dev-13-review)
 - P0 공동 QA·취합과 P1 재개 조건을 적용했다. POL-12·DEV-08을 충족한 [DEV-21](tasks/DEV-21.md#dev-21-dev-13-handoff)에 회사 프로필 이미지 조회·업로드·교체 계약 대조를 인계했다. [선정 이유](tasks/DEV-13.md#dev-13-handoff)
+
+## 2026-12-11 KST · DEV-21 로컬 검증과 DEV-36 인계
+
+- 현재 회사 사진과 편집 권한을 연결했다. 파일 검증, 저장소 전송, 교체 실패와 명시 재확인, 기존 사진과 계정 경계를 로컬에서 검증했다. 실제 CUPD-15/17/18과 저장소 CORS·잔존/복구는 공동 QA에 남겼다. [회사 사진 QA](../../qa/my-company.md#dev-21-local-qa) · [검토](reviews/DEV-21.md#dev-21-review)
+- P0·P1의 기존 조건과 P2의 선행을 적용해 DEV-35가 완료된 DEV-36을 다음으로 선정했다. 통합 전체/부분 승인과 명시 최종화 계약의 대조를 인계한다. [선정 근거와 첫 행동](tasks/DEV-21.md#dev-21-handoff)
