@@ -6,8 +6,9 @@
 | --- | --- |
 | 갱신일 | 2026-12-11 KST |
 | 현재 작업 | — |
-| 다음 작업 | [DEV-13 · 상세 정정 이력 팝업·선택 연결](tasks/DEV-13.md#dev-13-pol-08-handoff) |
-| 다음 첫 행동 | 공개 정정 차수의 출처와 현재·이전 차수 응답을 POL-08과 HIST-01~12에 대조해 자체 Brief를 만든다. [DEV-13 인계](tasks/DEV-05.md#dev-05-handoff) |
+| 다음 작업 | [DEV-21 · 회사 프로필 이미지 변경](tasks/DEV-21.md#dev-21-dev-13-handoff) |
+| 다음 첫 행동 | POL-12 D2와 현재 프로필 이미지 조회·교체 계약을 대조해 편집 권한, 기존 이미지와 실패 복구 범위를 자체 Brief에 정리한다. [선정 근거](tasks/DEV-13.md#dev-13-handoff) |
+| DEV-13 검증 근거 | 같은 원본 공고번호의 공개 차수와 대상 상세 선택을 연결했다. 공개 개발 API의 복수·단일 및 뒤로 가기를 확인했다. 실제 공개 상태 변경·강제 오류는 공동 QA에 있다. [공개 상세 QA](../../qa/bid-detail.md#dev-13-history-qa) · [리뷰](reviews/DEV-13.md#dev-13-review) |
 | DEV-05 검증 근거 | 등록 공고의 현재 페이지 선택·일괄 해제, 별도 전체 확인, 실제 변경 수와 실패 뒤 재조회를 연결했다. 실제 MBAL-04~08은 공동 QA에 있다. [로컬 QA](../../qa/my-bid-notice-alerts.md#dev-05-local-qa) · [검토](reviews/DEV-05.md#dev-05-review) · [Git 전달](tasks/DEV-05.md#dev-05-delivery) |
 | DEV-04 검증 근거 | 마이페이지에서 전체·분류별 목록과 페이지를 조회하고 상세 변경 뒤 재조회한다. 실제 MBAL-01~03은 공동 QA에 있다. [로컬 QA](../../qa/my-bid-notice-alerts.md#dev-04-local-qa) · [검토](reviews/DEV-04.md#dev-04-review) · [Git 전달](tasks/DEV-04.md#dev-04-delivery) |
 | POL-03 검증 근거 | 전체/분류 조회와 선택/전체 해제 계약을 문서로 확정했다. 실제 인증 조회·해제와 복구는 공동 QA에서 확인한다. [정책](tasks/POL-03.md#pol-03-contract) · [QA](../../qa/my-bid-notice-alerts.md#pol-03-qa) · [검토](reviews/POL-03.md#pol-03-review) |
@@ -182,7 +183,7 @@ P0 기존 기능의 실제 QA·공개 준비 → P1 맞춤/알림 여정·나의
 DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 때문에 P0로 올렸다. QA-03은 P0 상세 통합에서 이미 구현된 P2 표시도 함께 확인한다. 나머지 원본 항목 우선순위는 coverage.md에 그대로 보존했다.
 기존 기능의 대기 QA/승인 예외를 새 기능 전체의 예외로 확대하지 않는다. 작업 차단 시 다음 기능으로 자동 전환하지 않으며 아래 workflow의 재개·예외 규칙을 따른다.
 
-현재 집계 **완료 78 · 차단 23 · 대기 11 · 보류 2**로 총 114개다. POL-14의 기존 정책 PASS와 이번 MAT-290 연결 문서 후속 PASS를 구분해 보존한다. DEV-27은 이번 로컬 선행 범위 완료이며 실제 조회 부분 차단·추가 hidden 미실행을 보존한다. DEV-28은 병합 직전 새 원격 Major2/FAIL을 보존하고 사용자 추가1회 승인 뒤 두 수정·842 tests/로컬 QA/문서·두 리뷰를 통과했다. 실제 API QA9소유 부분 차단을 보존한다. DEV-29의 당시 D1 로컬 범위·실제7부분 차단과 DEV-30의 이번 D1/D2 로컬 범위·실제6부분 차단은 별개다. DEV-30은 초기 독립 FAIL/마지막 자동 수정3/3 뒤1001 tests·로컬 QA·문서·두 리뷰를 통과했으며 DEV-31은 선정·인계만 했다. 선행 DEV-29의 main 반영을 확인했다. DEV-25의 로컬/실제 삭제 QA6차단과 전달 이력은 보존한다. DEV-24 신규 추가/실통합·MAT-162와 기존 QA/예외·원본79개/Task114개·의존성156개를 보존하며 Git 전달은 실제 PR/최종 head에서 별도 확인한다.
+현재 집계 **완료 79 · 준비 1 · 차단 22 · 대기 10 · 보류 2**로 총 114개다. POL-14의 기존 정책 PASS와 이번 MAT-290 연결 문서 후속 PASS를 구분해 보존한다. DEV-27은 이번 로컬 선행 범위 완료이며 실제 조회 부분 차단·추가 hidden 미실행을 보존한다. DEV-28은 병합 직전 새 원격 Major2/FAIL을 보존하고 사용자 추가1회 승인 뒤 두 수정·842 tests/로컬 QA/문서·두 리뷰를 통과했다. 실제 API QA9소유 부분 차단을 보존한다. DEV-29의 당시 D1 로컬 범위·실제7부분 차단과 DEV-30의 이번 D1/D2 로컬 범위·실제6부분 차단은 별개다. DEV-30은 초기 독립 FAIL/마지막 자동 수정3/3 뒤1001 tests·로컬 QA·문서·두 리뷰를 통과했으며 DEV-31은 선정·인계만 했다. 선행 DEV-29의 main 반영을 확인했다. DEV-25의 로컬/실제 삭제 QA6차단과 전달 이력은 보존한다. DEV-24 신규 추가/실통합·MAT-162와 기존 QA/예외·원본79개/Task114개·의존성156개를 보존하며 Git 전달은 실제 PR/최종 head에서 별도 확인한다.
 
 상태: **대기**(순서/선행 조건 대기), **준비**(다음 요구사항 Gate 대상으로 선택), **진행**, **검증**, **리뷰**, **차단**(알려진 외부 조건), **보류**(정책/조건부 범위), **완료**(해당 단위 검증·리뷰 근거 확보). 상태 정의와 전환 조건은 [workflow.md](workflow.md)를 따른다.
 
@@ -267,7 +268,7 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 | [DEV-11 · 금액 종류·직접 최소/최대 연결](tasks/DEV-11.md) · **실제 HTTP 연결·로컬 검증 PASS / 실서버 QA 차단 보존** | 개발 | P2 | 완료 | L09 | [POL-07](tasks/POL-07.md) |
 | [DEV-12 · 개찰결과 낙찰금액 필터 연결](tasks/DEV-12.md#dev-12-close) · **로컬 검증 통과·실제 서버 QA 차단 보존** | 개발 | P2 | 완료 | L10 | [POL-07](tasks/POL-07.md) |
 | [POL-08 · 정정 이력 조회·선택 계약 확정](tasks/POL-08.md) · **정책·문서 PASS · 전용 API 확인과 제품 구현은 DEV-13** | 정책 결정 | P2 | 완료 | D06, C02 | [DOC-001](tasks/DOC-001.md) |
-| [DEV-13 · 상세 정정 이력 팝업·선택 연결](tasks/DEV-13.md#dev-13-readiness-20261209) · **전용 공개 계약 게시 · 실행 대응과 복수 차수 표본을 자체 Gate에서 확인** | 개발 | P2 | 차단 | D06, C02 | [POL-08](tasks/POL-08.md) |
+| [DEV-13 · 상세 정정 이력 팝업·선택 연결](tasks/DEV-13.md#dev-13-verification) · **공개 차수 선택 구현·로컬 검증·실제 공개 조회 검증 · 권한·장애 재현은 공동 QA** | 개발 | P2 | 완료 | D06, C02 | [POL-08](tasks/POL-08.md) |
 | [POL-09 · 원문 본문·추가 일자 제공 범위 결정](tasks/POL-09.md) · **추가 제공/계약 선행 정책·문서 PASS, 실제 계약/제품은 후속** | 정책 결정 | P2 | 완료 | D10 | [DOC-001](tasks/DOC-001.md) |
 | [DEV-14 · 입찰공고 상세의 현장설명일·기준일·수집일 표시](tasks/DEV-14.md#dev-14-close) · **로컬 표시·회귀 검증 완료·날짜 실표본은 공동 QA** | 개발 | P2 | 완료 | D10 | [POL-09](tasks/POL-09.md) |
 | [POL-10 · 소속 신청 취소 계약·권한 결정](tasks/POL-10.md) · **정책/문서 PASS·Sonner 완료 기준 확정, 제품/실제 취소는 DEV-15 후속** | 정책 결정 | P2 | 완료 | M05 | [DOC-001](tasks/DOC-001.md) |
@@ -284,7 +285,7 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 | [DEV-18 · 최신 회사정보 불러오기·차이 비교](tasks/DEV-18.md) | 개발 | P2 | 대기 | U02 | [POL-12](tasks/POL-12.md) / [DEV-17](tasks/DEV-17.md) |
 | [DEV-19 · 선택한 회사정보 적용·충돌 처리](tasks/DEV-19.md) | 개발 | P2 | 대기 | U02 | [DEV-18](tasks/DEV-18.md) |
 | [DEV-20 · 회사 정보 직접 편집·저장](tasks/DEV-20.md#dev-20-readiness-20261209) · **기본정보 PUT 제공·기존 회사 평가액/인증 일괄 저장 대기** | 개발 | P2 | 차단 | U03 | [POL-12](tasks/POL-12.md) / [DEV-08](tasks/DEV-08.md) |
-| [DEV-21 · 회사 프로필 이미지 변경](tasks/DEV-21.md#dev-21-readiness-20261209) · **업로드·교체 계약 확보·재선정 후보** | 개발 | P2 | 대기 | U03 | [POL-12](tasks/POL-12.md) / [DEV-08](tasks/DEV-08.md) |
+| [DEV-21 · 회사 프로필 이미지 변경](tasks/DEV-21.md#dev-21-dev-13-handoff) · **업로드·교체 계약 게시·다음 요구사항 확인** | 개발 | P2 | 준비 | U03 | [POL-12](tasks/POL-12.md) / [DEV-08](tasks/DEV-08.md) |
 | [POL-13 · 서류함 생명주기·접근·삭제 계약](tasks/POL-13.md) | 정책 결정 | P2 | 완료 | F01, F02, F03, F04 | [DOC-001](tasks/DOC-001.md) |
 | [DEV-22 · 가입 후 서류함 목록·보유/만료 상태](tasks/DEV-22.md) | 개발 | P2 | 완료 | F01 | [POL-13](tasks/POL-13.md) |
 | [DEV-23 · 서류 상세·이력·다운로드](tasks/DEV-23.md) | 개발 | P2 | 완료 | F02 | [DEV-22](tasks/DEV-22.md) |
@@ -941,3 +942,8 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 
 - 등록 공고 선택·전체 해제를 적용했다. 로컬 Next와 Chrome의 HTTP 대역 37개, mock 8개, hybrid 5개 확인 및 자동 검증·두 리뷰를 통과했다. 실제 MBAL-04~08은 공동 QA에서 이어간다. [QA](../../qa/my-bid-notice-alerts.md#dev-05-local-qa) · [검토](reviews/DEV-05.md#dev-05-review)
 - P0 공동 QA·취합과 P1의 기존 재개 조건을 확인했다. 선행 POL-08이 완료됐고 전용 공개 정정 차수 API가 게시된 P2 DEV-13을 다음으로 선정한다. 기존 차단은 자체 요구사항 Gate까지 유지한다. [다음 첫 행동](tasks/DEV-05.md#dev-05-handoff)
+
+## 2026-12-11 KST · DEV-13 검증과 DEV-21 인계
+
+- DEV-13은 정정 차수 팝업과 대상 전체 공고 선택·복귀를 연결했다. 두 크기의 브라우저, 대역과 mock, 실제 개발 API의 공개 단일·복수 차수 및 부재를 확인했다. 리뷰를 통과했고 실제 권한·오류 재현은 기존 공동 QA 조건을 따른다. [검증](tasks/DEV-13.md#dev-13-verification) · [리뷰](reviews/DEV-13.md#dev-13-review)
+- P0 공동 QA·취합과 P1 재개 조건을 적용했다. POL-12·DEV-08을 충족한 [DEV-21](tasks/DEV-21.md#dev-21-dev-13-handoff)에 회사 프로필 이미지 조회·업로드·교체 계약 대조를 인계했다. [선정 이유](tasks/DEV-13.md#dev-13-handoff)

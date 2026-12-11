@@ -79,3 +79,11 @@
 ## 2026-12-09 KST · 프로필 사진 업로드·교체 계약 확인
 
 업로드 세션, 저장소 PUT, 교체 확정과 회사 조회의 `profilePhotoUrl`을 확인했다. POL-12·DEV-08을 바탕으로 편집 권한, JPG/PNG·5MB 경계, 실패 시 기존 사진 표시, 서명 만료·재조회·CORS를 자체 요구사항 Gate에서 확인한다. PR 화면 증거는 저장소 대역을 사용했다. [PR #182](https://github.com/mate-pjt/mate-backend/pull/182) · [백엔드 재점검](../audits/2026-12-09-backend-readiness.md#backend-20261209-reopen)
+
+<a id="dev-21-dev-13-handoff"></a>
+
+## 2026-12-11 KST · DEV-13에서 인계
+
+WBS의 첫 적격 후보로 선택됐다. 선행 [POL-12](POL-12.md#pol-12-api-gaps)와 [DEV-08](DEV-08.md#dev-08-verification), 게시된 이미지 업로드·교체 계약이 근거다. [선정 이유](DEV-13.md#dev-13-handoff)
+
+다음 대화에서 POL-12 D2와 현재 계약을 대조한다. 회사 조회의 현행 사진, 편집 권한, JPG/PNG·용량, 만료·교체 실패 뒤 기존 사진 유지, 삭제의 제공 범위와 사용할 QA 자원을 자체 Brief에서 확인한다. 이번 인계에서 DEV-21 제품 구현·업로드는 시작하지 않았다.
