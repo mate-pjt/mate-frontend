@@ -28,6 +28,7 @@ Figma 화면과 실제 API가 함께 동작하는지 확인할 때 이 디렉터
 - [`team-members.md` DEV-32](./team-members.md#dev-32-local-qa)에서 회사 직급 목록·추가·이름 변경·삭제의 실제 Next mock/로컬 HTTP 검증 및 실제 API 4개 부분의 차단과 재개 조건을 확인한다.
 - [`company-merge.md`](./company-merge.md#pol-16-merge-qa)에 POL-16의 원본 QA 계획과 [DEV-34](./company-merge.md#dev-34-local-qa)·[DEV-35](./company-merge.md#dev-35-local-qa)·[DEV-36](./company-merge.md#dev-36-local-qa)의 로컬 검증 및 실제 차단이 있다.
 - [`qna.md`](./qna.md): 자주 묻는 질문의 정책 문구·아코디언·모바일·의견 배너
+- [`mate-news.md`](./mate-news.md#dev-51-qa) · 공개 소식 목록·분류·커서와 실제 개발 API 읽기 사례
 - 이후 기능마다 `docs/qa/<기능-slug>.md`를 하나씩 만들고 아래 목록에 추가한다.
 
 ## 기능 목록
@@ -45,6 +46,7 @@ Figma 화면과 실제 API가 함께 동작하는지 확인할 때 이 디렉터
 | 맞춤 공고 이메일 설정 | `/my/settings/notifications` | [9.2.0 알림 설정, 3139:52591](https://www.figma.com/design/Eayi1SWD8Xq8tGBmlp5SV2/%EB%A9%94%EC%9D%B4%ED%8A%B8-v0.1?node-id=3139-52591) | [notification-settings.md](./notification-settings.md) | 2026-11-26 [QA-12 재개 점검](notification-settings.md#qa-12-20261126-nset)에서 현행 계약과 Node 합성 검사를 확인했다. 시작 ON/OFF가 확인된 테스트 계정, 실제 4xx/5xx의 재현·해제, 설정 복구와 잔존 승인, 실행 버전 대응 미확보로 NSET-07 실제 0통과·1차단을 유지한다. [11월 5일 사전 점검과 기존 6통과·1대기](notification-settings.md#qa-12-20261105)도 보존한다. |
 | 알림 수신 이메일 인증·전환 | `/my/settings/notifications` | [9.2.0 알림 설정, 3139:52591](https://www.figma.com/design/Eayi1SWD8Xq8tGBmlp5SV2/%EB%A9%94%EC%9D%B4%ED%8A%B8-v0.1?node-id=3139-52591) | [notification-email-recipient.md](./notification-email-recipient.md) | 2026-11-26 [QA-13 재개 점검](notification-email-recipient.md#qa-13-20261126-nrec) · 현행 계약과 Node 합성 15건 확인. 실제 실행 0건·신규 통과 0건·6건 차단, 과거 3통과·6대기와 [Mailpit·승인 이력](notification-email-recipient.md#qa-13-20261105) 보존. 제한 열람·계정/수신처·오류·잔존/복구 승인과 실행 버전 대응 필요 |
 | 자주 묻는 질문 | `/qna` | [11_자주묻는질문, 2314:31201](https://www.figma.com/design/Eayi1SWD8Xq8tGBmlp5SV2/%EB%A9%94%EC%9D%B4%ED%8A%B8-v0.0?node-id=2314-31201) | [qna.md](./qna.md) | 목 기반 브라우저 화면 7건 통과, Q&A API 없음 |
+| 메이트 소식 | `/news` | [W01 3111:131425](https://www.figma.com/design/Eayi1SWD8Xq8tGBmlp5SV2/?node-id=3111-131425) 외 분류 2개 | [mate-news.md](./mate-news.md#dev-51-qa) | Next 목업 39개·HTTP 대역 18개 통과. 실제 개발 API의 비로그인 빈 목록·유효 커서 브라우저 확인 7개 통과. 발행·철회·페이지 표본과 장애는 공동 QA에 있다. |
 | 설정 및 관리 첫 화면 | `/my` | [9.0.0 설정 및 관리, 3139:52490](https://www.figma.com/design/Eayi1SWD8Xq8tGBmlp5SV2/%EB%A9%94%EC%9D%B4%ED%8A%B8-v0.0?node-id=3139-52490) | [my-settings-home.md](./my-settings-home.md) | 2026-09-28 기존 화면 7건 통과, 새 회사 메뉴 재확인 대기 |
 | 본인 계정 정보 조회 | `/my/settings/account` | [계정 관리 S02, 3139:53049](https://www.figma.com/design/Eayi1SWD8Xq8tGBmlp5SV2/?node-id=3139-53049) | [DEV-38 QA](./my-settings-home.md#dev-38-account-qa) | 본인 연락용 이메일의 로컬 상태·실제 QA 계정 조회와 세션 복원 확인. 현재 실행 digest 미확인은 DEV-38의 사용자 결정에 따라 기록한다. |
 | 나의 회사 정보 | `/my/company`, `/my/company/start` | [미연결 3162:51271](https://www.figma.com/design/Eayi1SWD8Xq8tGBmlp5SV2/%EB%A9%94%EC%9D%B4%ED%8A%B8-v0.0?node-id=3162-51271) 외 3개 상태 | [my-company.md](./my-company.md) | 2026-11-02 QA-05 조회 4통과·6차단（이전 0통과·5차단·5대기 보존）. 상태별 계정/회사·검색 fixture/신청 변경·복구·실행 버전 잔여로 전체 통합 차단. AUTH-07 부분 확인/08 차단 별도. 2026-11-25 [회사 재점검](my-company.md#qa-05-20261125-company)과 [회사 찾기·신청](auth.md#qa-05-20261125-auth)은 비로그인 응답·격리 화면과 현행 계약을 기록한다. |

@@ -1,6 +1,6 @@
 # Mate Base AI Context
 
-Last updated: 2026-09-30
+Last updated: 2026-12-17
 
 이 문서는 Mate 프론트엔드에서 AI 에이전트가 작업 전 공통으로 확인할 최소 컨텍스트다. secret, token, password, 개인정보, `.env` 실제 값은 읽거나 기록하지 않는다.
 
@@ -86,7 +86,7 @@ Do not record the actual Chromatic project token in repository files or chat.
 ## 데이터 공급원 실행 설정
 
 - `MATE_DATA_PROFILE=api|mock|hybrid`: 기본 `api`.
-- `MATE_DATA_OVERRIDES`: hybrid의 7개 그룹별 `api|mock` JSON 객체.
+- `MATE_DATA_OVERRIDES`: hybrid의 8개 그룹별 `api|mock` JSON 객체.
 - `MATE_MOCK_SCENARIOS`: mock 그룹별 명시적 시나리오 JSON 객체.
 - `MATE_APP_ENV=local|preview|production`: Vercel 외 환경 판정. `VERCEL_ENV`가 있으면 우선한다.
 - 개발 실행의 미지정 환경은 local, 배포 실행의 미지정 환경은 production이다. 운영에서는 mock 빌드와 실행을 거부한다.
