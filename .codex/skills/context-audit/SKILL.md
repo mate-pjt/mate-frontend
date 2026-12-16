@@ -47,7 +47,7 @@ Prefer `rg --files`, `find`, `git status --short --branch`, and direct reads of 
 
 ### data-access.md
 
-- Compare the seven Repository source groups, client/server public entries, DTO boundaries and removed Reader/feature API paths against the source.
+- Compare configured Repository source groups, client/server public entries, DTO boundaries and removed Reader/feature API paths against the source.
 - Check config snapshot, deployment/hybrid constraints, sessionStorage isolation, upload/privacy rules and documented scenario names against implementation.
 - Keep source observations, mock/HTTP-double checks and pending live integration evidence distinct.
 
