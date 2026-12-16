@@ -4,10 +4,11 @@
 
 | 확인할 것 | 현재 값 |
 | --- | --- |
-| 갱신일 | 2026-12-11 KST |
+| 갱신일 | 2026-12-17 KST |
 | 현재 작업 | — |
-| 다음 작업 | [DEV-51 · 메이트 소식 목록·필터·GNB 연결](tasks/DEV-51.md#dev-51-readiness-20261209) |
-| 다음 첫 행동 | POL-27의 비로그인 열람·목록 기준을 W01 시안, 현행 GNB, 공개 목록의 분류·커서 계약과 대조해 요구사항을 정리한다. [선정 근거](tasks/DEV-44.md#dev-44-handoff) |
+| 다음 작업 | [DEV-52 · 소식 상세·이미지·목록 복귀](tasks/DEV-52.md#dev-52-pol-27-handoff) |
+| 다음 첫 행동 | W02 상세·복귀 시안과 공개 상세의 Markdown·이미지·오류 계약을 현재 목록의 분류·커서 URL과 대조한다. [선정과 인계](tasks/DEV-51.md#dev-51-handoff) |
+| DEV-51 검증 근거 | GNB와 공개 목록·분류·커서 페이지를 연결했다. 실제 개발 API의 빈 목록을 확인했고 발행·철회·페이지 표본과 실제 장애는 공동 QA에 있다. [검증](../../qa/mate-news.md#dev-51-qa) · [리뷰](reviews/DEV-51.md#dev-51-review) |
 | DEV-44 확인 근거 | 개발 명세가 조회 실패 시 수기 저장을 지원한다. 조회 성공값 수정과 대표면허 단독 저장, 대상 환경의 호환성이 남아 있다. [계약과 재개 조건](tasks/DEV-44.md#dev-44-contract-20261211) · [O09 QA](../../qa/auth.md#dev-44-contract-qa) · [검토](reviews/DEV-44.md#dev-44-review) |
 | DEV-37 검증 근거 | 인증 회사의 명시 거절과 원본 회사의 사유·이의제기 기한을 연결했다. MERGE-13~16 실제 4차단은 공동 QA에 남는다. [QA](../../qa/company-merge.md#dev-37-local-qa) · [검토](reviews/DEV-37.md#dev-37-review) · [Git 전달](tasks/DEV-37.md#dev-37-delivery) |
 | DEV-45 폐기 근거 | 사용자가 별도 계정 필터 덮어쓰기를 웹 실행 범위에서 폐기하기로 했다. 전체공고는 Figma의 `내 맞춤`으로 서버 조건을 조회·적용한다. [결정](tasks/DEV-45.md#dev-45-retired) · [CIMP 범위](../../qa/personal-bid-filter.md#dev-45-retirement-qa) · [검토](reviews/DEV-45.md#dev-45-retirement-review) |
@@ -188,7 +189,7 @@ P0 기존 기능의 실제 QA·공개 준비 → P1 맞춤/알림 여정·나의
 DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 때문에 P0로 올렸다. QA-03은 P0 상세 통합에서 이미 구현된 P2 표시도 함께 확인한다. 나머지 원본 항목 우선순위는 coverage.md에 그대로 보존했다.
 기존 기능의 대기 QA/승인 예외를 새 기능 전체의 예외로 확대하지 않는다. 작업 차단 시 다음 기능으로 자동 전환하지 않으며 아래 workflow의 재개·예외 규칙을 따른다.
 
-현재 집계 **완료 82 · 차단 21 · 대기 8 · 보류 2 · 폐기 1**로 총 114개다. POL-14의 기존 정책 PASS와 이번 MAT-290 연결 문서 후속 PASS를 구분해 보존한다. DEV-27은 이번 로컬 선행 범위 완료이며 실제 조회 부분 차단·추가 hidden 미실행을 보존한다. DEV-28은 병합 직전 새 원격 Major2/FAIL을 보존하고 사용자 추가1회 승인 뒤 두 수정·842 tests/로컬 QA/문서·두 리뷰를 통과했다. 실제 API QA9소유 부분 차단을 보존한다. DEV-29의 당시 D1 로컬 범위·실제7부분 차단과 DEV-30의 이번 D1/D2 로컬 범위·실제6부분 차단은 별개다. DEV-30은 초기 독립 FAIL/마지막 자동 수정3/3 뒤1001 tests·로컬 QA·문서·두 리뷰를 통과했으며 DEV-31은 선정·인계만 했다. 선행 DEV-29의 main 반영을 확인했다. DEV-25의 로컬/실제 삭제 QA6차단과 전달 이력은 보존한다. DEV-24 신규 추가/실통합·MAT-162와 기존 QA/예외·원본79개/Task114개·의존성156개를 보존하며 Git 전달은 실제 PR/최종 head에서 별도 확인한다.
+현재 집계 **완료 83 · 준비 1 · 차단 20 · 대기 7 · 보류 2 · 폐기 1**로 총 114개다. POL-14의 기존 정책 PASS와 이번 MAT-290 연결 문서 후속 PASS를 구분해 보존한다. DEV-27은 이번 로컬 선행 범위 완료이며 실제 조회 부분 차단·추가 hidden 미실행을 보존한다. DEV-28은 병합 직전 새 원격 Major2/FAIL을 보존하고 사용자 추가1회 승인 뒤 두 수정·842 tests/로컬 QA/문서·두 리뷰를 통과했다. 실제 API QA9소유 부분 차단을 보존한다. DEV-29의 당시 D1 로컬 범위·실제7부분 차단과 DEV-30의 이번 D1/D2 로컬 범위·실제6부분 차단은 별개다. DEV-30은 초기 독립 FAIL/마지막 자동 수정3/3 뒤1001 tests·로컬 QA·문서·두 리뷰를 통과했으며 DEV-31은 선정·인계만 했다. 선행 DEV-29의 main 반영을 확인했다. DEV-25의 로컬/실제 삭제 QA6차단과 전달 이력은 보존한다. DEV-24 신규 추가/실통합·MAT-162와 기존 QA/예외·원본79개/Task114개·의존성156개를 보존하며 Git 전달은 실제 PR/최종 head에서 별도 확인한다.
 
 상태: **대기**(순서/선행 조건 대기), **준비**(다음 요구사항 Gate 대상으로 선택), **진행**, **검증**, **리뷰**, **차단**(알려진 외부 조건), **보류**(정책/조건부 범위), **폐기**(승인된 실행 범위 철회), **완료**(해당 단위 검증·리뷰 근거 확보). 상태 정의와 전환 조건은 [workflow.md](workflow.md)를 따른다.
 
@@ -354,8 +355,8 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 | [POL-26 · 의견 보내기·문의 수집 채널 결정](tasks/POL-26.md#pol-26-close) · **공통 외부 폼 링크 정책과 프론트 데이터 경계** | 정책 결정 | P3 | 완료 | S08 | [DOC-001](tasks/DOC-001.md) |
 | [DEV-50 · 설정·FAQ 의견 보내기 연결](tasks/DEV-50.md#dev-50-close) · **공통 폼 링크·공개 열람·두 진입점 검증** | 개발 | P3 | 완료 | S08 | [POL-26](tasks/POL-26.md) |
 | [POL-27 · 메이트 소식 발행·콘텐츠 공급원 결정](tasks/POL-27.md#pol-27-close) · **공식 API와 공개 조회 정책·문서 범위** | 정책 결정 | P3 | 완료 | W01, W02 | [DOC-001](tasks/DOC-001.md) |
-| [DEV-51 · 메이트 소식 목록·필터·GNB 연결](tasks/DEV-51.md#dev-51-readiness-20261209) · **공개 목록 계약과 응답 확인·재선정 후보** | 개발 | P3 | 차단 | W01 | [POL-27](tasks/POL-27.md) |
-| [DEV-52 · 소식 상세·이미지·목록 복귀](tasks/DEV-52.md#dev-52-pol-27-handoff) · **[Markdown 상세 계약 제공](audits/2026-12-09-backend-readiness.md#backend-20261209-reopen)·DEV-51과 이미지 기준 선행** | 개발 | P3 | 대기 | W02 | [DEV-51](tasks/DEV-51.md) |
+| [DEV-51 · 메이트 소식 목록·필터·GNB 연결](tasks/DEV-51.md#dev-51-verification) · **로컬 검증·리뷰 및 실제 0건 응답 확인** | 개발 | P3 | 완료 | W01 | [POL-27](tasks/POL-27.md) |
+| [DEV-52 · 소식 상세·이미지·목록 복귀](tasks/DEV-52.md#dev-52-pol-27-handoff) · **[Markdown 상세 계약 제공](audits/2026-12-09-backend-readiness.md#backend-20261209-reopen)·[목록 URL 인계](tasks/DEV-51.md#dev-51-handoff)** | 개발 | P3 | 준비 | W02 | [DEV-51](tasks/DEV-51.md) |
 | [POL-28 · 운영 canonical URL·OG 이미지 결정](tasks/POL-28.md#pol-28-contract) · **공통 이미지·발행 기준 승인, 정식 운영 주소 확정 대기** | 정책 결정 | P3 | 차단 | C03 | [DOC-001](tasks/DOC-001.md) |
 | [DEV-53 · OG 이미지·canonical 메타데이터 연결](tasks/DEV-53.md#dev-53-pol-28-handoff) · **POL-28 운영 주소 결정과 공개 자산 확인 선행** | 개발 | P3 | 대기 | C03 | [POL-28](tasks/POL-28.md) |
 | [DEV-54 · 상세 페이지 main 랜드마크 중첩 해소](tasks/DEV-54.md#dev-54-close) · **정상·오류 본문 랜드마크와 접근성 회귀 검증** | 개발 | P3 | 완료 | C04 | [DOC-001](tasks/DOC-001.md) |
@@ -982,3 +983,8 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 
 - 두 가입 요청의 개발 `manualProfile`과 POL-21을 대조했다. 조회 성공값 보정과 금액 없는 대표면허 저장 조건이 남아 있으며, O09의 제품과 실제 통합 검증은 미실행이다. [소유 계약 및 재개 조건](tasks/DEV-44.md#dev-44-resume-20261211) · [O09 사전 대조](../../qa/auth.md#dev-44-contract-qa)
 - P0 공동 QA·취합과 P1·P2의 선행 및 차단을 적용했다. POL-27이 완료됐고 공개 목록 계약이 확인된 P3 DEV-51을 다음 요구사항 확인 대상으로 선정한다. 현재 DEV-51 상태는 자체 Gate에서 판단한다. [다음 대화의 첫 행동](tasks/DEV-44.md#dev-44-handoff)
+
+## 2026-12-17 KST · DEV-51 공개 소식 목록과 DEV-52 인계
+
+- 전체·업데이트·공지사항의 공개 목록과 GNB, 커서 URL·KST 날짜·로딩·빈 목록·오류를 연결했다. 자동 검사와 Chrome 목업 39개·HTTP 대역 18개, 실제 공개 빈 목록·유효 커서 7개 확인을 통과했다. NEWS-02~05는 공동 QA에서 이어간다. [검증](tasks/DEV-51.md#dev-51-verification) · [리뷰](reviews/DEV-51.md#dev-51-review) · [Git 전달](tasks/DEV-51.md#dev-51-delivery)
+- 다음은 DEV-52다. 게시된 상세 읽기 계약과 W02의 안전한 Markdown·이미지·오류, 현재 목록 URL 복귀 기준을 자체 Gate에서 대조한다. [선정 근거와 첫 행동](tasks/DEV-51.md#dev-51-handoff)

@@ -440,3 +440,7 @@ DEV-08 범위의 나의 회사 조회를 연결했다. 회사 정보 조회 권�
 ## 2026-12-11 KST · DEV-44 가입 수기 저장 계약 대조
 
 두 가입 경로의 개발 수기 저장 계약을 POL-21과 대조했다. 조회 성공값 보정, 금액 없이 대표면허만 저장하는 경우, 백엔드 main과 개발 명세의 차이 및 QA 재개 조건을 기록했다. 현재 작업·다음 작업·상태는 WBS가 관리한다. [계약 대조](../development/figma-v01/tasks/DEV-44.md#dev-44-contract-20261211) · [O09 사례별 근거](../qa/auth.md#dev-44-contract-qa) · [WBS](../development/figma-v01/README.md)
+
+## 2026-12-17 KST · DEV-51 메이트 소식 공개 목록
+
+POL-27의 공개 읽기를 `/news`와 GNB에 연결한다. 독립 news 공급원은 공개 분류·커서를 사용한다. [범위와 검증](../development/figma-v01/tasks/DEV-51.md#dev-51-brief)과 [브라우저·개발 API 읽기 근거](../qa/mate-news.md#dev-51-qa)를 참조한다. 실행 순서와 상태는 [WBS](../development/figma-v01/README.md)에서 확인한다.

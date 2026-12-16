@@ -39,9 +39,10 @@ pnpm dev
 | bidAlerts | 공고별 구독 조회/설정/해제 |
 | personalFilters | 개인 필터 조회/저장/초기화 |
 | notificationSettings | 수신처·이메일 인증·맞춤 이메일 ON/OFF |
+| news | 공개 메이트 소식 목록·분류·페이지 |
 
 - 계정 기능 API는 auth API를 요구한다. bidAlerts/personalFilters API는 bids API도 필요하다.
-- auth mock + 공개 bids API는 가능하되 나머지 계정 그룹은 mock이어야 한다.
+- auth mock과 공개 bids·news API를 함께 쓸 수 있다. 계정 그룹은 mock을 선택한다.
 - company 업종 검색은 company 공급원을 따른다. bids metadata와 섞지 않는다.
 - 다른 공급원의 후속 효과를 동기화하지 않는다. mock 회사 등록이 실제 회사 소속이나 API 인증 응답을 바꾸지는 않는다.
 - Q&A는 모든 프로필에서 static이다. API가 없는 콘텐츠에 endpoint를 만들지 않는다.
@@ -98,10 +99,13 @@ pnpm dev
 | bidAlerts | default, slow, error |
 | personalFilters | default, slow, conflict, error |
 | notificationSettings | default, slow, expired, blocked, error |
+| news | default, empty, error |
 
 서류함 `/my/documents`의 `documents`는 합성25개/현재·후보·처리/기간 경계, `documents-empty`는 연결 회사0건, `documents-denied`는 목록 leaf 거절과 metadata 허용 차이, `documents-version-error`는 한 문서의 보유/기간 조회 실패다. 모두 회사 공급원이 mock일 때만 사용한다. 신규 가입 문서는 등록 성공 뒤에만 같은 회사 목록에 나타나며 원본 상세는 DEV-23, 기존 문서 재업로드는 DEV-24, 전체 삭제는 DEV-25의 승인된 로컬 범위를 따른다. 신규 추가·실제 업무 처리/삭제는 별도 Gate다. [DEV-22 로컬 QA](../qa/company-documents.md#dev-22-local-qa)와 실제 통합 차단을 구분한다. 상세 `/my/documents/[documentId]?version=<UUID>&page=<목록 UI page>`에서 exact 버전/이력·기본 PDF/이미지 뷰어와 명시 원본 다운로드를 확인할 수 있다. `documents`의 11번째 합성 문서는 현재v2/이전v1,12번째는 PNG 사례다. 원본은 메모리에서만 생성하며 실파일/티켓을 저장하지 않는다. `documents-denied`는 metadata 허용·원본404를 재현한다. 실제 HTTP는 티켓/GET·MIME/크기·만료/CORS가 모두 충족돼야 하며 [DEV-23 QA](../qa/company-documents.md#dev-23-local-qa)는 loopback 대역/실제 API 차단을 구분한다.
 
 목록은 `src/data/config.ts`의 mockScenarios가 기준이다. 오타·없는 그룹·API 공급원에 시나리오를 지정하면 설정 오류다. 실패는 무작위가 아니다. processing-failed는 최초 OCR 실패 후 재시도 성공, conflict는 기존 회사 처리 선택을 재현한다. 회사 초기 상태는 해당 공간에 저장 상태가 없을 때 적용한다.
+
+`/news`의 `news=mock` 기본은 전체 24건·분류별 12건의 합성 글과 동일 시각의 커서 경계를 제공한다. `MATE_MOCK_SCENARIOS='{"news":"empty"}'` 또는 `'{"news":"error"}'`로 빈 목록과 오류를 재현한다. 고른 공급원은 dev 재시작 또는 재빌드에서 적용된다. [DEV-51 QA](../qa/mate-news.md#dev-51-qa)
 
 ### 가입 회사 근거 확인 · DEV-59
 

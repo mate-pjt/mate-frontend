@@ -1,6 +1,6 @@
 # Mate Architecture Notes
 
-Last updated: 2026-12-11
+Last updated: 2026-12-17
 
 This document summarizes the project shape observed from files. It is not a full architecture spec.
 
@@ -8,10 +8,10 @@ This document summarizes the project shape observed from files. It is not a full
 
 ```text
 src/
-  app/                 # 기존 App Router routes: 홈·입찰·인증·회사·알림·마이·Q&A
+  app/                 # 기존 App Router routes: 홈·입찰·인증·회사·알림·마이·Q&A·소식
   assets/fonts/        # 로컬 Pretendard
   components/
-    auth/ alarms/ bids/ home/ my/ qna/ icons/ ui/
+    auth/ alarms/ bids/ home/ my/ qna/ news/ icons/ ui/
     dev/mock-status.tsx
     feedback-banner.tsx # 설정과 공개 FAQ가 공유하는 의견 링크
     site-header.tsx
@@ -27,6 +27,7 @@ src/
     personal-filters/  # 계정 필터
     notification-settings/ # 수신처·인증·ON/OFF
     qna/               # contracts, content, static-repository, server
+    news/              # 공개 목록 contracts, HTTP/mock, server
   features/
     auth/session.tsx   # 세션 Provider와 사용자 행동 조합
     bids/recent-searches.ts # 공개 입찰 최근 검색어의 탭 메모리와 만료
@@ -51,6 +52,7 @@ tests/                 # Node 기반 계약·경계·회귀 테스트
 - Next.js App Router is used under `src/app`.
 - Root layout imports `SiteHeader`, local Pretendard font, site config, and `globals.css`.
 - RootLayout은 하위 페이지의 본문 `<main>`을 제공한다. 입찰 상세와 목록·상세 공용 오류는 그 안에서 레이아웃 래퍼와 페이지 제목을 렌더링한다. [DEV-54 접근성 QA](../qa/bid-detail.md#dev-54-local-qa)
+- `/news`는 공통 헤더와 연결된 공개 서버 페이지다. 분류·커서 URL로 같은 목록 위치를 다시 열고, 현행 페이지의 서버 응답으로 다음 페이지를 표시한다. [DEV-51 설계](../development/figma-v01/tasks/DEV-51.md#dev-51-brief)
 - [DEV-13](../development/figma-v01/tasks/DEV-13.md#dev-13-brief)의 `/bids/[bidId]`는 상세 본문과 별도 Suspense 경계에서 공개 정정 차수를 읽는다. 같은 읽기를 재시도하는 Server Function을 제공한다. 공용 `CorrectionPopup`의 기본 콘텐츠는 호출자가 공급한다. 상세에서 확인하면 같은 탭에서 대상 공고 전체 문서를 열고, 뒤로 가기로 복원된 문서는 원래 URL로 갱신한다. [상세 브라우저 QA](../qa/bid-detail.md#dev-13-history-qa)
 - [DEV-56](../development/figma-v01/tasks/DEV-56.md#dev-56-brief)의 공통 헤더는 인증 nickname+‘님’과 기존 Figma 아이콘에서 `/my`로 이동한다. 이름 null/공백은 아이콘만·접근성 이름 ‘설정 및 관리’, 세션 loading/error/retry는 별도 표시다. 회사명/이메일 유추나 회사 조회는 없으며 로그아웃은 기존 `/my` 메뉴에 둔다. 실제 일반 QA와 준비되지 않은 특수 사례는 [헤더 QA](../qa/my-settings-home.md#dev-56-header-qa)에서 구분한다.
 - `/my`의 계정 관리 카드는 [DEV-38](../development/figma-v01/tasks/DEV-38.md#dev-38-brief)의 `/my/settings/account`로 연결한다. 인접 알림 설정의 상세 레이아웃을 따르고, 현재 세션의 연락용 이메일을 회사 소속과 관계없이 클라이언트에서 읽는다. 쓰기·별도 인증·탈퇴는 각각 소유 정책의 후속 범위다. [POL-17 D1](../development/figma-v01/tasks/POL-17.md#pol-17-contract)
@@ -82,8 +84,8 @@ tests/                 # Node 기반 계약·경계·회귀 테스트
 - `/my/documents`는 기존 my 메뉴에서 진입하는 가입 후 회사 서류함이다. `features/company/document-box.ts`가 공개 company client의 현재 page/버전 조회를 동시4건으로 조합하고 KST 기간을 계산한다. 목록용 내부 모델은 상세/원본 이력 모델과 구분하며 미리보기는 DEV-23 상세로 연결한다. 기존 문서 재업로드는 아래 DEV-24 범위를 따르고 신규 추가는 준비 중이다. [DEV-22 로컬 검증](../qa/company-documents.md#dev-22-local-qa)은 실제 업무 API 통합과 별개다.
 - [DEV-23](../development/figma-v01/tasks/DEV-23.md#dev-23-brief)의 `/my/documents/[documentId]`는 버전 URL을 단일 선택 기준으로 metadata를 다시 확인하고 목록 page를 보존한다. 별도 상세 이력 모델은 파일형식/크기·nullable 페이지수/업로더 표시명만 추가하고 업로더 ID·추출값을 복사하지 않는다. `features/company/document-original.ts`는 중복/계정·회사·선택·탐색/화면 수명과 만료의 Abort/Blob URL 해제를 담당한다. HTTP 내부의 티켓/원본 GET 뒤 메모리 Blob만 공개하며 새 원본 요청은 명시 클릭이다. PDF 기본 뷰어·이미지 확대/축소와 최근활동 준비 중은 사용자 D2의 범위별 선택이며 삭제/업로드/OCR는 후속 Gate다. [로컬 QA](../qa/company-documents.md#dev-23-local-qa)는 실제 원본/권한·storage GET/CORS 통합 PASS가 아니다.
 - `src/data/<domain>/contracts.ts`는 화면용 입력·출력과 Repository 인터페이스다. 함수·객체 factory에 HTTP 클라이언트·세션 접근·mock runtime을 주입하며 BaseRepository·상속·IoC는 없다.
-- `client.ts` 또는 `server.ts`만 구현을 선택한다. 7개 공급원 그룹과 혼합 제약은 `config.ts`가 검사한다. 실제 API 실패는 오류로 전파하고 fallback하지 않는다.
-- `src/data/bids/server.ts`와 `src/data/qna/server.ts`는 `server-only`다. 홈·목록·상세는 같은 bids 공급원, Q&A는 API 없는 static 구현을 사용한다. 서버 공개 mock은 불변 합성 fixture이며 사용자별 가변 상태를 서버 전역에 두지 않는다.
+- `client.ts` 또는 `server.ts`만 구현을 선택한다. 8개 공급원 그룹과 혼합 제약은 `config.ts`가 검사한다. 실제 API 실패는 오류로 전파하고 fallback하지 않는다.
+- `src/data/bids/server.ts`, `src/data/news/server.ts`, `src/data/qna/server.ts`는 `server-only`다. 입찰 홈·목록·상세는 bids, 공개 소식 목록은 news, Q&A는 static 공급원을 사용한다. 서버 공개 mock은 불변 합성 fixture다.
 - 백엔드 DTO와 enum은 HTTP Repository·mapper 안으로 제한한다. 목록 `BidListItem`과 상세 `BidDetail`, 가입 회사와 나의 회사 모델은 구분한다. 날짜·금액·nullable·페이지는 경계에서 변환한다.
 - `src/features/auth/session.tsx`의 Provider는 순수 session-controller를 조합한다. API 인증은 메모리 token/refresh cookie, mock 인증은 탭의 합성 세션만 사용한다. `AuthAccess`에는 token·refresh·현재 계정 식별 함수가 있다. 동시 refresh와 계정 전환·로그아웃 중 늦은 응답을 방어한다.
 - 기본정보 `CompanyBasicProfile`은 `primaryIndustries` 목록을 보존한다. HTTP `company/api-mapper.ts`에서 신형 배열(빈 배열 포함)을 우선하고 필드가 없는 구형 응답만 nullable 단일값으로 호환한다. 잘못된/null 목록과 같은 코드의 이름 충돌은 조회 오류이며 자동 fallback하지 않는다. 회사 mock의 `basicProfileVersion: 1`은 구형 기본정보만 변환하고 가입 근거/문서/멱등 replay·계정 namespace를 유지한다. [DEV-60 검증](../development/figma-v01/tasks/DEV-60.md#dev-60-verification)과 실제 QA-05 차단은 별개다.

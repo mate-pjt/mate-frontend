@@ -4,7 +4,7 @@ import { MockStore, memoryStorage } from "@/data/mock/store";
 
 const config = () => resolveDataConfig({ MATE_DATA_PROFILE: "mock", MATE_APP_ENV: "local" });
 describe("빌드 공급원 설정", () => {
-  it("기본 API와 7개 mock 그룹을 명시적으로 선택한다", () => {
+  it("기본 API와 전체 mock 그룹을 명시적으로 선택한다", () => {
     expect(Object.values(resolveDataConfig({}).sources)).toEqual(dataGroups.map(() => "api"));
     expect(Object.values(config().sources)).toEqual(dataGroups.map(() => "mock"));
   });
@@ -24,6 +24,27 @@ describe("빌드 공급원 설정", () => {
   it("실제 인증과 mock 회사, mock 인증과 공개 API를 허용한다", () => {
     expect(resolveDataConfig({ MATE_DATA_PROFILE: "hybrid", MATE_APP_ENV: "preview", MATE_DATA_OVERRIDES: '{"company":"mock"}' }).sources.company).toBe("mock");
     expect(resolveDataConfig({ MATE_DATA_PROFILE: "hybrid", MATE_APP_ENV: "local", MATE_DATA_OVERRIDES: JSON.stringify(Object.fromEntries(dataGroups.filter(k => k !== "bids").map(k => [k,"mock"]))) }).sources.bids).toBe("api");
+  });
+  it("공개 소식 API는 mock 인증과 함께 쓸 수 있다", () => {
+    const settings = resolveDataConfig({
+      MATE_APP_ENV: "local",
+      MATE_DATA_PROFILE: "hybrid",
+      MATE_DATA_OVERRIDES: JSON.stringify(Object.fromEntries(dataGroups.filter((group) => group !== "news").map((group) => [group, "mock"]))),
+    });
+    expect(settings.sources.auth).toBe("mock");
+    expect(settings.sources.news).toBe("api");
+  });
+  it("공개 소식 목업 설정은 기존 mock 저장소 키에 영향을 주지 않는다", () => {
+    const env = { MATE_APP_ENV: "local", MATE_DATA_PROFILE: "mock", NEXT_PUBLIC_MATE_API_BASE_URL: "https://example.test" };
+    expect(resolveDataConfig(env).fingerprint).toBe("d1e3dea4");
+    expect(resolveDataConfig({ ...env, MATE_MOCK_SCENARIOS: '{"news":"error"}' }).fingerprint).toBe("d1e3dea4");
+  });
+  it("운영에서는 공개 소식만 mock인 혼합 설정도 거부한다", () => {
+    expect(() => resolveDataConfig({
+      MATE_APP_ENV: "production",
+      MATE_DATA_PROFILE: "hybrid",
+      MATE_DATA_OVERRIDES: '{"news":"mock"}',
+    })).toThrow("운영 환경");
   });
 });
 describe("탭별 mock 저장소", () => {

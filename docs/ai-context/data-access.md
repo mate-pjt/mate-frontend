@@ -1,6 +1,6 @@
 # Mate Data Access And API Integration Guide
 
-Last updated: 2026-12-11
+Last updated: 2026-12-17
 
 API・mock・DTO・조회/변경 흐름을 설계하기 전에 이 문서를 읽는다. `src/data`는 프론트 데이터 접근 계층이며 Route Handler/BFF를 의미하지 않는다.
 
@@ -17,7 +17,7 @@ features/auth/session.tsx → 인증 Repository + 메모리 세션 controller
 - 입력/결과 계약에는 현재 구현된 행동만 둔다. 미래 CRUD나 추측한 endpoint/DTO를 추가하지 않는다.
 - HTTP 응답과 내부 모델이 다를 때만 mapper를 만든다. 의미가 다른 가입 신청 결과와 나의 회사 신청 결과는 `MembershipRequest` / `MyMembershipRequest`로 구분한다.
 - `src/features`에는 세션 관리 및 개인 필터 URL 모델처럼 화면 행동을 조합하는 로직을 둔다. 기존 feature별 `api.ts` 호환 파일은 제거했다.
-- 공개 입찰 조회는 서버에서 실행한다. 인증·계정별 변경·회사 polling·direct PUT은 브라우저에서 실행한다. 서버에 사용자별 가변 mock 상태를 두지 않는다.
+- 공개 입찰과 메이트 소식 조회는 서버에서 실행한다. 인증·계정별 변경·회사 polling·direct PUT은 브라우저에서 실행한다. 서버에 사용자별 가변 mock 상태를 두지 않는다.
 - 맞춤 공고는 `personal-filters/client.ts`의 현재 계정 GET과 `/bids`의 조회용 Server Function을 통해 `bids/server.ts`의 공개 `ALL` GET을 연결한다. 프론트 `/bids`의 Next POST 본문은 검증한 필터 값과 검색·페이지·크기만 운반한다. 공개 GET은 `no-store`와 `credentials: omit`을 사용한다. URL·서버 props·공유 캐시에 계정의 조건·식별자를 보존하지 않는다. 계정 GET의 401은 기존 세션 처리, 공개 GET의 실패는 목록 재시도를 사용한다. [DEV-03 설계](../development/figma-v01/tasks/DEV-03.md#dev-03-brief)
 
 ## 2. 실제 폴더
@@ -36,6 +36,7 @@ src/data/
   personal-filters/{contracts,http-repository,mock-repository,client}.ts
   notification-settings/{contracts,http-repository,mock-repository,client}.ts
   qna/{contracts,content,static-repository,server}.ts
+  news/{contracts,http-repository,mock-repository,server}.ts
 ```
 
 파일을 이름만 맞추려고 만들지 않는다. HTTP 구현에만 필요한 wire 타입은 그 구현 파일 안에 둘 수 있다. URL/서명 header를 포함하는 `DocumentUploadDto`는 `company/api-types.ts`의 비공개 경계이고 내부 `DocumentUpload`에는 업로드 핸들만 있다. 개인 필터 enum은 `personal-filters/contracts.ts`에 정의하며 입찰 DTO를 참조하지 않는다.
@@ -51,6 +52,7 @@ src/data/
 | `bidAlerts` | 공고별 알림 조회·설정·해제, 본인의 등록 공고 전체·분류별 목록과 선택·전체 해제 | `bid-alerts/client.ts` |
 | `personalFilters` | 개인 필터 조회/저장/초기화 | `personal-filters/client.ts` |
 | `notificationSettings` | 수신 주소, 이메일 인증/재전송/확인, 맞춤 이메일 ON/OFF | `notification-settings/client.ts` |
+| `news` | 메이트 소식 공개 목록·분류·커서 페이지 | `news/server.ts` |
 
 회사 계약은 Directory/Onboarding/Document/Team/Merge/Profile 포트로 나누고 한 factory가 같은 공급원의 포트를 조합한다. 이메일 주소와 ON/OFF도 같은 공급원을 선택하지만 기존 endpoint별 성공/오류 처리는 독립적이다. Q&A는 현재 endpoint가 없는 `static` 콘텐츠이며 api 프로필에서도 static이다.
 
@@ -60,8 +62,8 @@ src/data/
 
 ## 4. 빌드 설정과 운영 guard
 
-- `MATE_DATA_PROFILE`: `api`(기본), `mock`(7개 모두), `hybrid`(API 기본 + overrides).
-- `MATE_DATA_OVERRIDES`: hybrid에서만 사용하는 JSON 객체. 알려진 7개 키와 `api`/`mock`만 허용한다.
+- `MATE_DATA_PROFILE`: `api`(기본), `mock`(8개 모두), `hybrid`(API 기본 + overrides).
+- `MATE_DATA_OVERRIDES`: hybrid에서만 사용하는 JSON 객체. 알려진 8개 키와 `api`/`mock`만 허용한다.
 - `MATE_MOCK_SCENARIOS`: mock으로 선택한 그룹의 명시적 시나리오 JSON 객체. 이름 목록은 `config.ts`의 `mockScenarios`가 기준이다. 오타·API 그룹 시나리오는 설정 오류다.
 - `next.config.ts`가 설정을 한 번 해석해 비밀값 없는 `NEXT_PUBLIC_MATE_DATA_CONFIG` snapshot을 서버/브라우저에 함께 넣는다. 이 값은 직접 설정하지 않는다. Repository는 raw 환경변수를 다시 해석하지 않는다.
 - `NEXT_PUBLIC_MATE_API_BASE_URL`도 snapshot에 들어간다. Next.js 공개 환경변수는 빌드에 고정된다. dev는 변경 후 재시작, build/start/Preview는 재빌드한다. [Next.js 환경변수](https://nextjs.org/docs/app/guides/environment-variables).
@@ -72,7 +74,7 @@ src/data/
 
 ### 혼합 제약
 
-1. 계정별 그룹을 API로 쓰려면 `auth=api`가 필요하다. `auth=mock` + 공개 `bids=api`는 가능하다.
+1. 계정별 그룹을 API로 쓰려면 `auth=api`가 필요하다. `auth=mock`과 공개 `bids=api`·`news=api`를 함께 사용할 수 있다.
 2. `bidAlerts=api`와 `personalFilters=api`는 `bids=api`도 필요하다. 합성 공고 ID/필터 코드가 실제 변경 요청으로 전송되는 조합을 막는다.
 3. `auth=api` + 회사/알림/설정 mock은 지원한다. mock은 실제 access token을 요청하지 않고 계정 식별키만 사용한다.
 4. 업종 검색은 company 공급원을 따른다. `company=api,bids=mock`에서 입찰 mock 선택지로 회사 등록을 하지 않는다.
@@ -225,6 +227,7 @@ src/data/
 
 ## 8. 유지하는 제품/API 정책
 
+- 메이트 소식은 `GET /api/v1/news`에 쿠키·토큰 없이 `no-store`로 접근한다. 전체는 분류를 생략한다. 서버가 필터링한 발행 글의 순서와 최대 10건을 사용한다. `nextCursor`의 시각·int64 ID를 원래 정밀도로 유지해 같은 분류에 전달한다. 응답 오류는 빈 목록과 구분한다. mock은 불변 합성 목록이며 이 그룹의 선택은 기존 계정별 mock 저장소 키에 영향을 주지 않는다. [POL-27](../development/figma-v01/tasks/POL-27.md#pol-27-contract) · [DEV-51 QA](../qa/mate-news.md#dev-51-qa)
 - 등록 공고의 전체 탭은 `GET /api/v1/me/bid-notice-alerts`에서 category를 생략한다. 보호 Repository는 서버 순서, 페이지와 `counts`를 사용한다. 마감 분류에는 취소를 포함하며, 실제 항목은 내부 공고 ID로 상세에 연결한다. 카드의 유형·기관·계약방법·추정가격은 현 페이지 범위만 `bids` 서버 Repository로 읽는다. 공개 요청은 토큰과 쿠키를 보내지 않으며 보조 조회가 실패해도 보호 목록과 건수는 표시한다. [POL-03 A01](../development/figma-v01/tasks/POL-03.md#pol-03-contract) · [DEV-04 검증](../qa/my-bid-notice-alerts.md#dev-04-local-qa)
 - 등록 목록 mock은 기존 계정별 단건 상태와 같은 탭 저장소를 읽는다. 활성 ID의 현재 공개 상태는 선택된 `bids` 공급원에서 확인해 분류·집계한다. 공개 응답은 메모리에서만 조합한다. 페이지가 바뀌거나 계정 유효 범위가 끝나면 늦은 응답을 폐기한다. 실제 통합은 공동 QA의 실행 식별자와 합성 계정을 확보한 뒤 확인한다. [실제 QA 조건](../qa/my-bid-notice-alerts.md#pol-03-qa)
 - `releaseBidAlerts`는 등록 공고 해제를 위해 인증된 `POST /api/v1/me/bid-notice-alert-releases`를 한 번 보낸다. `SELECTED`는 양의 안전 정수 ID 1~1,000개를 중복 제거해 보내고 `ALL`은 범위만 보낸다. 쓰기의 자동 401 재시도를 끈다. 응답의 `releasedCount`와 `counts`를 검증하고 같은 계정·분류의 목록을 읽어 페이지를 맞춘다. 처리 여부가 불명확할 때도 조회부터 한다. mock은 기존 탭 등록 상태를 쓰며 공개 건수를 계산하는 동안 다른 등록이 바뀌면 겹친 쓰기를 거절한다. [POL-03 A02](../development/figma-v01/tasks/POL-03.md#pol-03-contract) · [DEV-05 로컬 검증](../qa/my-bid-notice-alerts.md#dev-05-local-qa)
