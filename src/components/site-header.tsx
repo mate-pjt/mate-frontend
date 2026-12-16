@@ -10,11 +10,13 @@ import { NotificationBell } from "./alarms/notification-bell";
 import { useAuthSession } from "@/features/auth/session";
 import { authExitEvent } from "@/lib/auth-redirect";
 import { businessNumberRegistrationPath, readCompanyFlow } from "@/lib/company-flow";
+import { newsListPath } from "@/lib/news-list-url";
 
 const navigationItems = [
   { href: "/", label: "홈" },
   { href: "/bids", label: "입찰공고" },
   { href: "/qna", label: "자주 묻는 질문" },
+  { href: newsListPath, label: "메이트 소식" },
 ] as const;
 
 function leaveAuth() {

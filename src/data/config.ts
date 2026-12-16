@@ -1,4 +1,5 @@
-export const dataGroups = ["auth", "bids", "company", "notifications", "bidAlerts", "personalFilters", "notificationSettings"] as const;
+const mockStorageGroups = ["auth", "bids", "company", "notifications", "bidAlerts", "personalFilters", "notificationSettings"] as const;
+export const dataGroups = [...mockStorageGroups, "news"] as const;
 export type DataGroup = typeof dataGroups[number];
 export type DataSource = "api" | "mock";
 export type AppEnvironment = "local" | "preview" | "production";
@@ -10,6 +11,7 @@ export const mockScenarios = {
   bidAlerts: ["default", "slow", "error"],
   personalFilters: ["default", "slow", "conflict", "error"],
   notificationSettings: ["default", "slow", "expired", "blocked", "error"],
+  news: ["default", "empty", "error"],
 } as const;
 
 export type DataConfig = {
@@ -62,7 +64,7 @@ export function resolveDataConfig(env: Environment, development = false): DataCo
     if (sources[key as DataGroup] !== "mock") throw new Error("mock 시나리오는 mock 공급원에서만 사용할 수 있습니다.");
     scenarios[key as DataGroup] = scenario;
   }
-  for (const key of dataGroups.filter((key) => key !== "auth" && key !== "bids")) {
+  for (const key of mockStorageGroups.filter((key) => key !== "auth" && key !== "bids")) {
     if (sources[key] === "api" && sources.auth !== "api") throw new Error(`${key}=api는 auth=api가 필요합니다.`);
   }
   for (const key of ["bidAlerts", "personalFilters"] as const) {
@@ -73,8 +75,14 @@ export function resolveDataConfig(env: Environment, development = false): DataCo
   const url = new URL(apiEnvironment);
   if (!/^https?:$/.test(url.protocol) || url.username || url.password || url.search || url.hash) throw new Error("API 주소에는 HTTP origin/path만 사용할 수 있습니다.");
   const base: Omit<DataConfig, "fingerprint"> = { profile, sources, scenarios, apiEnvironment, buildEnvironment };
+  // Public news has no stored state. Its settings do not change existing mock storage keys.
+  const storageConfig = {
+    ...base,
+    sources: Object.fromEntries(mockStorageGroups.map((key) => [key, sources[key]])),
+    scenarios: Object.fromEntries(mockStorageGroups.map((key) => [key, scenarios[key]])),
+  };
   let hash = 2166136261;
-  for (const character of JSON.stringify(base)) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
+  for (const character of JSON.stringify(storageConfig)) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
   const config = { ...base, fingerprint: (hash >>> 0).toString(16) };
   assertDeployment(config, env, development);
   return config;
