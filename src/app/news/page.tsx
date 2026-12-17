@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { UpArrowIcon } from "@/components/icons";
 import { NewsCategories, NewsList } from "@/components/news/news-list";
+import { NewsScrollToTop, newsFocusClass } from "@/components/news/news-presentation";
 import { isNewsCategory, type NewsListQuery, type NewsPage } from "@/data/news/contracts";
 import { getNewsList } from "@/data/news/server";
 import { createPublicPageMetadata } from "@/lib/metadata";
@@ -17,7 +17,7 @@ export const metadata: Metadata = createPublicPageMetadata({
   path: newsListPath,
 });
 
-const retryStyle = "inline-flex min-h-11 items-center rounded-lg bg-grayscale-50 px-4 type-body-2 text-grayscale-700 hover:bg-grayscale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700";
+const retryStyle = "inline-flex min-h-11 items-center rounded-lg bg-grayscale-50 px-4 type-body-2 text-grayscale-700 hover:bg-grayscale-100 " + newsFocusClass;
 
 async function NewsResults({ query }: { query: NewsListQuery }) {
   let page: NewsPage;
@@ -73,13 +73,7 @@ export default async function NewsListPage({
         </div>
       </div>
 
-      <a
-        aria-label="페이지 상단으로 이동"
-        className="ml-auto mr-4 mt-6 flex size-12 items-center justify-center rounded-full bg-grayscale-800 text-basic-white hover:bg-grayscale-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 sm:fixed sm:bottom-12 sm:right-12 sm:z-20 sm:m-0 sm:size-16"
-        href="#top"
-      >
-        <UpArrowIcon aria-hidden className="size-6 sm:size-8" />
-      </a>
+      <NewsScrollToTop />
     </div>
   );
 }

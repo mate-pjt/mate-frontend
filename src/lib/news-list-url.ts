@@ -13,12 +13,35 @@ export function readNewsListQuery({ category, afterPublishedAt, afterId }: Searc
   return after ? { category: category ?? null, after } : null;
 }
 
-export function getNewsListHref({ category, after }: NewsListQuery): string {
+function getNewsHref(path: string, query: NewsListQuery | null): string {
+  if (!query) return path;
+  const { category, after } = query;
   const params = new URLSearchParams();
   if (category) params.set("category", category);
   if (after) {
     params.set("afterPublishedAt", after.publishedAt);
     params.set("afterId", after.id);
   }
-  return params.size ? newsListPath + "?" + params : newsListPath;
+  return params.size ? path + "?" + params : path;
+}
+
+export function getNewsListHref(query: NewsListQuery | null): string {
+  return getNewsHref(newsListPath, query);
+}
+
+export function getNewsDetailHref(id: string, query: NewsListQuery | null): string {
+  return getNewsHref(newsListPath + "/" + encodeURIComponent(id), query);
+}
+
+export function getNewsReturnHref(params: Pick<URLSearchParams, "getAll">): string {
+  function read(key: string) {
+    const values = params.getAll(key);
+    return values.length > 1 ? values : values[0];
+  }
+
+  return getNewsListHref(readNewsListQuery({
+    category: read("category"),
+    afterPublishedAt: read("afterPublishedAt"),
+    afterId: read("afterId"),
+  }));
 }

@@ -18,6 +18,10 @@ export type NewsItem = NewsCursor & Readonly<{
   summary: string;
 }>;
 
+export type NewsDetail = NewsItem & Readonly<{
+  body: string;
+}>;
+
 export type NewsPage = Readonly<{
   items: readonly NewsItem[];
   nextCursor: NewsCursor | null;
@@ -25,6 +29,7 @@ export type NewsPage = Readonly<{
 
 export type NewsRepository = {
   getNewsList(query: NewsListQuery, signal?: AbortSignal): Promise<NewsPage>;
+  getNewsDetail(id: string, signal?: AbortSignal): Promise<NewsDetail | null>;
 };
 
 const publishedAtPattern = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,9})?(?:Z|[+-](?:(?:0\d|1[0-7]):[0-5]\d|18:00))$/;
@@ -34,6 +39,11 @@ export function isNewsCategory(value: unknown): value is NewsCategory {
   return value === "UPDATE" || value === "NOTICE";
 }
 
+export function isNewsId(value: unknown): value is string {
+  return typeof value === "string" && /^[1-9]\d{0,18}$/.test(value)
+    && (value.length < maxNewsId.length || value <= maxNewsId);
+}
+
 export function readNewsCursor(publishedAt: unknown, id: unknown): NewsCursor | null {
   if (typeof publishedAt !== "string" || !publishedAtPattern.test(publishedAt)
     || !Number.isFinite(Date.parse(publishedAt))) return null;
@@ -41,8 +51,7 @@ export function readNewsCursor(publishedAt: unknown, id: unknown): NewsCursor | 
   const day = publishedAt.slice(0, 10);
   if (new Date(day).toISOString().slice(0, 10) !== day) return null;
 
-  if (typeof id !== "string" || !/^[1-9]\d{0,18}$/.test(id)
-    || (id.length === maxNewsId.length && id > maxNewsId)) return null;
+  if (!isNewsId(id)) return null;
 
   return { publishedAt, id };
 }
