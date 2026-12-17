@@ -74,3 +74,84 @@ W02는 백엔드 API의 발행된 글을 로그인 없이 읽는 화면이다. �
 - **재개 첫 행동.** [DEV-51 결과](DEV-51.md)와 현재 개발 Swagger·소유 소스·개발 배포의 공개 상세 계약을 확인한다. 실제 글 식별자, 발행 상태 필터, 지원 본문 요소·승인 이미지 참조, 404와 장애의 차이를 확인하고 승인된 읽기 사례를 정한다. [POL-27 확인 범위](POL-27.md#pol-27-verification)
 - **추가 검증 기준.** 비로그인 상세 접근, 없는 글·미발행·철회가 표시되지 않는 경우, 조회 장애, 이미지 장애와 본문 표시, 공지 2쪽에서 진입한 뒤 복귀 및 직접 진입 복귀를 확인한다. 제품의 작성·수정·철회는 관리자 경로의 범위다.
 - 이 시점에는 정책 인계만 했다. 개발·검증과 실제 게시·데이터 변경은 미실행이다. [WBS](../README.md)에서 현재 상태를 확인한다.
+
+<a id="dev-52-readiness-20261217"></a>
+
+## 2026-12-17 KST · 상세 요구사항 확인
+
+- **시작 기준.** 로컬과 원격 `main`은 `a6bc23230b994624cc31ef424f71fe0a77178950`로 일치했다. 선행 DEV-51의 [PR #166](https://github.com/mate-pjt/mate-frontend/pull/166)이 병합됐고 기존 미커밋 변경과 DEV-52 브랜치는 없었다. 같은 기준에서 `feat/dev-52-mate-news-detail` 작업트리를 만들었다.
+- **확정 범위.** 사용자가 2026-11-24 POL-27 D1~D3에서 발행 중인 글의 비로그인 공개 조회, 안전한 본문·저장소 이미지, 404·조회 장애 구분과 목록 위치 복귀를 승인했다. 2026-12-17의 DEV-52 요청은 지정 범위의 커밋·push·PR·CI 및 조건 충족 후 병합과 로컬 동기화를 승인했다. Chromatic 월간 한도만 이번 PR의 예외다. 관리자 작성·발행·철회와 저장소 운영은 별도 소유 범위다. [POL-27](POL-27.md#pol-27-contract)
+
+| 근거 | 확인한 내용 |
+| --- | --- |
+| W02 시안 | [상세 3111:132163](https://www.figma.com/design/Eayi1SWD8Xq8tGBmlp5SV2/?node-id=3111-132163)의 1920px 프레임에서 680px 본문 폭, [목록 복귀 3111:132312](https://www.figma.com/design/Eayi1SWD8Xq8tGBmlp5SV2/?node-id=3111-132312), 분류·날짜·제목·요약, 본문 안내 상자와 문단·소제목, 페이지 상단 이동을 확인했다. 안내 상자의 문구는 예시 본문이다. 이미지 장애·404·조회 장애·모바일은 정책과 실제 브라우저 검증에서 확인할 상태다. |
+| 프론트 소유 소스 | `/news`의 목록 링크와 커서 직렬화는 [news-list-url.ts](../../../../src/lib/news-list-url.ts), 공개 공급원 진입은 [news/server.ts](../../../../src/data/news/server.ts)다. 목록에는 상세 진입 링크가 아직 없다. 런타임 Markdown 파서는 package.json과 잠금 파일에서 확인되지 않았다. |
+| 백엔드 소유 소스 | 개발 `84b85d12ef942a770607b899de6f307d98ddc294`의 [공개 Controller](https://github.com/mate-pjt/mate-backend/blob/84b85d12ef942a770607b899de6f307d98ddc294/mate-api/src/main/java/kr/co/mate/mate_api/adapter/input/web/news/NewsController.kt), [공개 저장소 필터](https://github.com/mate-pjt/mate-backend/blob/84b85d12ef942a770607b899de6f307d98ddc294/mate-api/src/main/java/kr/co/mate/mate_api/adapter/out/persistence/news/NewsArticlePersistenceAdapter.kt)에서 발행 상태 조건, 최초 발행 시각, 공개 상세 GET을 확인했다. |
+| 개발 배포 | 같은 개발 커밋의 [CI 49676032532](https://github.com/mate-pjt/mate-backend/actions/runs/49676032532)에서 verify·publish·개발 deploy가 성공했다. 공개 응답 헤더에서 실행 중인 서버의 소스 SHA는 확인되지 않았다. |
+| 게시 명세 | [개발 OpenAPI](https://api-test.mate-bid.com/v3/api-docs) HTTP 200, SHA-256 `16d0e7eb944a6429aa4633c6582c0ac0395867dcc8e89ee2ac2426cfcfa35565`. 상세는 int64 ID와 분류·제목·요약·최초 발행 시각·CommonMark 본문 1~20,000자를 제공한다. 화면은 원본 HTML을 렌더링하지 않는 계약이다. 명세의 본문 예제에는 제목·문단·인용이 있다. 없는 글·미발행·발행 중단은 `404 NEWS002`다. 이미지 첨부 필드와 소식용 공개 이미지 저장소 호스트·경로는 게시 계약에서 확인되지 않았다. |
+| 이미지 소유 범위 | 백엔드 [MATEP-287](https://app.plane.so/mate-pjt/browse/MATEP-287/)과 관리자 [MATEP-293](https://app.plane.so/mate-pjt/browse/MATEP-293/)은 텍스트 소식 범위다. 관리자 [PR #20](https://github.com/mate-pjt/mate-admin/pull/20)은 이미지 업로드를 해당 PR 범위에서 제외했다. POL-27의 승인된 저장소 이미지 기준을 적용하려면 사용 가능한 공개 저장소의 승인 근거가 필요하다. |
+| 실제 개발 응답 | 비로그인 공개 목록 세 분류가 모두 HTTP 200·0건이었다. 부재 확인용 최대 양수 int64 상세는 `404 NEWS002`였다. [읽기 확인과 남은 공동 QA](../../../qa/mate-news.md#dev-52-readiness-qa) |
+
+| 결정이 필요한 항목 | Codex 추천안 | 승인 근거 |
+| --- | --- | --- |
+| 소식 이미지 | 공개 텍스트 상세·목록 복귀를 먼저 전달하고, 소식 이미지 활성화는 승인된 공개 HTTPS 호스트·경로 또는 별도 계약 확보 뒤 검증한다. 이미지까지 함께 진행하려면 승인된 공개 출처를 먼저 확인한다. | 2026-12-17 사용자 확인 요청. POL-27 D3는 표시 정책의 근거다. |
+| CommonMark 렌더러 | CommonMark를 지원하는 `react-markdown` 1개를 추가해 원본 HTML을 건너뛰고 허용 요소와 URL만 렌더링한다. 의존성을 추가하지 않는다면 지원 문법·처리 범위의 확정이 필요하다. | 2026-12-17 사용자 확인 요청. 저장소의 의존성 추가에는 개발자 명시 승인이 필요하다. |
+
+**체크포인트.** Codex가 Figma·현행 프론트·백엔드 소유 소스·게시 명세·공개 GET을 대조했다. 제품 변경과 브라우저 통합 검증은 시작 전이다. 다음 첫 행동은 이미지 적용 범위와 Markdown 렌더링 방식을 승인 근거에 연결하고, 파일·영향 범위와 실행 검증 방법을 제시하는 것이다. 실제 게시 상태·이미지 자료·통제 장애의 확인 조건은 [공동 QA](../README.md#frontend-first-20261126)에 남긴다.
+
+- **문서 검증.** Python으로 변경 문서 링크·앵커와 원본 ID 79개·실행 작업 114개·선행 연결 156개, 현재·다음 상태를 확인했다. `git diff --check`를 통과했다. 실행 코드·빌드 설정은 이번 확인 단계에서 수정하지 않아 앱 test/lint/build·Storybook 검증은 미실행이다.
+- **Review Gate.** 독립 verifier의 첫 문서 검토와 AI Review 결과, 후속 교정 범위는 [DEV-52 검토](../reviews/DEV-52.md#dev-52-readiness-review)에서 확인한다. 작업 체크리스트는 요구사항 결정과 제품 검증 이후에 판정한다.
+- **인계와 Git.** 착수 조건을 충족한 별도 후속 Task가 없어 WBS에 `다음 작업 없음`을 기록했다. 작업 기록은 DEV-52 브랜치에 미커밋으로 보존한다. 제품 요구사항이 확정된 뒤 검증·리뷰를 거쳐 Git 전달 조건을 확인한다.
+
+<a id="dev-52-brief"></a>
+
+## 2026-12-17 KST · 요구사항 확정과 구현 설계
+
+| 결정자 | 결정과 근거 | 적용 |
+| --- | --- | --- |
+| 사용자 | 같은 대화에서 공개 상세·목록 복귀를 먼저 병합하고 이미지 활성화는 저장소 계약 확보 뒤에 진행하기로 했다. | 이미지 요청은 비활성화한다. CommonMark 이미지에 설명이 있으면 텍스트로 읽을 수 있게 한다. POL-27의 승인 저장소 정책은 후속 검증 기준이다. |
+| 사용자 | 같은 대화에서 `react-markdown` 1개 추가와 원본 HTML 차단, 링크·이미지 제한을 승인했다. | 런타임 렌더러 버전을 `10.1.0`으로 고정한다. HTML 원문을 건너뛰고 링크는 웹 URL·내부 경로·페이지 앵커만 허용한다. |
+
+- **성공 기준.** 로그인 없이 상세를 읽고 분류·KST 최초 발행일·제목·요약과 CommonMark 본문을 표시한다. 현행 목록에서 진입하면 같은 분류·커서를 복원하고 목록 문맥이 없는 직접 진입은 기본 목록으로 돌아간다. 목록 문맥이나 ID가 올바르지 않으면 안전한 기본 복귀 또는 404를 표시한다. 실제 부재는 HTTP 404로, 조회 장애는 재시도 가능한 별도 화면으로 구분한다. 모바일과 키보드 사용도 확인한다.
+- **수정 대상과 영향.** `src/data/news/*`의 공개 서버 진입점과 기존 HTTP/mock에 단건 조회를 추가한다. `src/lib/news-list-url.ts`에서 상세·복귀 URL을 다루고 `src/app/news/[newsId]/`, `src/components/news/*`에서 W02 렌더링과 카드 링크를 연결한다. package/lock, 소식 계약·렌더링 테스트, 공통 데이터 가이드·QA·WBS·작업 기록을 갱신한다. 관리자 게시·이미지 저장소 및 배포 운영은 소유 팀의 범위다.
+- **실행 순서.** int64와 본문 응답 경계를 구현하고, 동일한 공급원에서 공개 목록·상세를 읽는다. 시안의 680px 본문 열과 목록 복귀, 분류·날짜, 구분선·문단·인용을 기존 아이콘과 토큰으로 구성한다. 공개 GET은 기존 무인증·`no-store` 계약을 사용한다. 원래 목록은 신뢰 가능한 분류·커서 필드로만 재구성한다. 상세 결과가 확인된 뒤 화면을 렌더링해 부재인 직접 요청에는 404 상태를 보존한다.
+- **검증과 위험.** Node 22.20.0/pnpm 11.3.0에서 `pnpm test`, `pnpm lint`, API/mock/hybrid `pnpm build`, `git diff --check`를 실행한다. 실제 Next/Chrome에서 공개 목업, 루프백 HTTP 대역, 개발 API의 부재 읽기를 확인한다. int64·나노초 커서, 잘못된 복귀 입력, 원본 HTML, 링크·이미지 URL, 404와 5xx 분리, 재시도 및 키보드·모바일을 검증한다. 실제 게시 글·페이지·권한 비교·통제 장애 표본의 부재는 [공동 QA](../../../qa/mate-news.md#dev-52-readiness-qa)에 남긴다.
+
+**착수 체크포인트.** Codex는 `feat/dev-52-mate-news-detail` / `a6bc232`에서 이 작업의 문서 체크포인트만 있는 상태로 재개한다. 다음 행동은 승인된 본문 의존성과 서버 상세 조회 계약·카드 URL을 연결하는 것이다.
+
+**구현 체크포인트.** 같은 브랜치에서 공개 단건 조회, 분류·커서 복귀, Markdown 본문과 이미지 설명을 연결했다. 첫 `pnpm test` 59개 파일·1671개, `pnpm lint`, API Preview `pnpm build`를 통과했다. 다음 행동은 mock·HTTP 대역·실제 공개 개발 GET의 Next/Chrome 검증과 나머지 구성별 빌드다.
+
+**브라우저 교정 1/3.** 첫 Next/Chrome에서 목업 32개, HTTP 대역 25개, 개발 공개 읽기 6개 확인을 통과했다. 캡처를 W02와 대조해 Markdown 소제목에 사용자 정의 typography 클래스가 적용되지 않음을 발견했다. 기존 글자 크기·굵기를 하위 제목에 직접 지정하고 인용 상자와 제목의 토큰을 교정했다. 브라우저의 computed style과 영향 검사를 다시 확인한다.
+
+<a id="dev-52-verification"></a>
+
+## 승인 범위 검증
+
+| 구분 | 명령과 관측 |
+| --- | --- |
+| 자동 검사 | Node 22.20.0 / pnpm 11.3.0에서 `pnpm test` 59개 파일·1671개, `pnpm lint` 통과. 상세 int64 매핑, 코드가 확인된 부재와 장애의 구별, 커서 복원과 Markdown 출력 경계를 포함한다. |
+| 빌드 | 교정 후 API·mock·hybrid Preview 각각의 `pnpm build`와 `pnpm build-storybook` 통과. Storybook에는 확장자 없는 기존 설정 import와 청크 크기 경고가 있었다. mock 프로필의 production 빌드는 의도한 guard로 거절됐다. |
+| 실제 브라우저 | Next/Chrome 목업 34개와 루프백 HTTP 대역 25개 확인을 통과했다. 직접 진입·키보드·모바일, 404·재시도·정밀한 커서, 원본 HTML·제한된 링크·이미지 요청의 경계를 확인했다. [사례와 결과](../../../qa/mate-news.md#dev-52-local-qa) |
+| 실제 개발 API | NEWS-06에서 비로그인 상세의 `404 NEWS002`, Next HTTP 404와 빈 목록 복귀를 확인했다. NEWS-07~10의 공개 본문·복수 페이지·미발행/발행 중단 비교·장애는 기존 공동 일정의 표본을 기다린다. [실제 조건](../../../qa/mate-news.md#dev-52-readiness-qa) |
+| 문서 | links·앵커, WBS·선행 관계·상태, 79개 기준선과 DEV-51 QA 이력 보존을 검사했다. W02의 이미지 책임을 [DEV-67](DEV-67.md)에 연결했다. |
+
+Documentation Update Check에서 `base.md`의 승인된 의존성, `architecture.md`와 `data-access.md`의 공개 상세 패턴, 개발 가이드의 목업 예, `plan.md`의 작업 이력, QA와 WBS·연결표를 갱신했다. `harness.md`와 `ai-failures.md`에 공통 규칙으로 올릴 변경은 없으며 이번 한 차례의 시각 교정은 이 작업에 기록했다.
+
+- [x] 승인된 공개 본문과 이미지 설명, 없는 ID의 404와 조회 실패를 확인했다.
+- [x] 분류·페이지 복귀와 직접 진입, 키보드와 모바일을 검증했다.
+- [x] 자동 검사와 실제 공개 404를 통과했고, 실제 양성·장애 사례와 연기된 이미지 활성화를 추적한다.
+- [x] Documentation Update Check, 독립 verifier와 AI Review를 수행했다. [검토 대상과 증거](../reviews/DEV-52.md#dev-52-review)
+
+<a id="dev-52-delivery"></a>
+
+## Git 전달
+
+이번 대화의 Git 전달 승인을 적용한다. 기존 규칙에 따라 목적별 커밋을 분리하고, 최종 head의 CI와 리뷰 결과를 확인한 뒤 저장소에서 허용하는 방식으로 main에 병합한다. Chromatic 예외는 게시 월간 한도에서 발생한 실패에 적용하며 보호 규칙을 따른다. 정확한 head·검사·병합 SHA는 [DEV-52 브랜치 PR](https://github.com/mate-pjt/mate-frontend/pulls?q=is%3Apr+head%3Afeat%2Fdev-52-mate-news-detail)에서 확인한다.
+
+<a id="dev-52-handoff"></a>
+
+## 소식 이미지 인계와 다음 작업 조건
+
+2026-12-17에 사용자가 연기한 이미지 활성화 범위는 [DEV-67](DEV-67.md)에 연결했다. 첫 행동은 승인된 공개 저장소의 HTTPS 이미지 출처·본문 참조 형식과 정상·실패 표본을 확인하는 것이다. DEV-67은 계약을 확보한 뒤 별도 요구사항 Gate를 연다.
+
+WBS의 P0 공동 QA·취합과 P1~P3의 미완료 선행, 기존 차단·보류 조건을 확인했다. 지금 착수할 수 있는 별도 후보는 없어 `다음 작업 없음`을 기록한다. 사용자 요청에 따라 이번 범위는 DEV-52와 후속 책임 인계다. [선정 기준](../workflow.md#next-task-selection)

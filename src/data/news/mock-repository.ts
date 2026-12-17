@@ -13,6 +13,24 @@ const fixtures = Array.from({ length: 24 }, (_, index): NewsItem => {
   };
 });
 
+const fixtureBody = [
+  "> **테스트 소식 핵심 정리**",
+  ">",
+  "> - 공개 상세에서 공지사항과 업데이트를 읽을 수 있어요.",
+  "> - 원래 보던 목록으로 돌아갈 수 있어요.",
+  "",
+  "## 공개 소식 읽기",
+  "",
+  "이 글은 메이트 소식의 상세 화면을 확인하는 테스트 자료입니다.",
+  "",
+  "1. 목록에서 소식을 선택하세요.",
+  "2. 읽기를 마치면 상단의 복귀 링크로 돌아가세요.",
+  "",
+  "[자주 묻는 질문](/qna)",
+  "",
+  "![목록 복귀 화면 예시](https://example.test/news-preview.png)",
+].join("\n");
+
 export function createMockNewsRepository(scenario: string): NewsRepository {
   return {
     async getNewsList({ category, after }) {
@@ -36,6 +54,13 @@ export function createMockNewsRepository(scenario: string): NewsRepository {
         ? { id: last.id, publishedAt: last.publishedAt }
         : null;
       return { items, nextCursor };
+    },
+    async getNewsDetail(id) {
+      if (scenario === "error") throw new Error("테스트 소식 조회에 실패했습니다.");
+      if (scenario === "empty") return null;
+
+      const item = fixtures.find((candidate) => candidate.id === id);
+      return item ? { ...item, body: fixtureBody } : null;
     },
   };
 }

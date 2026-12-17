@@ -39,7 +39,7 @@ pnpm dev
 | bidAlerts | 공고별 구독 조회/설정/해제 |
 | personalFilters | 개인 필터 조회/저장/초기화 |
 | notificationSettings | 수신처·이메일 인증·맞춤 이메일 ON/OFF |
-| news | 공개 메이트 소식 목록·분류·페이지 |
+| news | 공개 메이트 소식 목록·분류·페이지·상세 |
 
 - 계정 기능 API는 auth API를 요구한다. bidAlerts/personalFilters API는 bids API도 필요하다.
 - auth mock과 공개 bids·news API를 함께 쓸 수 있다. 계정 그룹은 mock을 선택한다.
@@ -105,7 +105,7 @@ pnpm dev
 
 목록은 `src/data/config.ts`의 mockScenarios가 기준이다. 오타·없는 그룹·API 공급원에 시나리오를 지정하면 설정 오류다. 실패는 무작위가 아니다. processing-failed는 최초 OCR 실패 후 재시도 성공, conflict는 기존 회사 처리 선택을 재현한다. 회사 초기 상태는 해당 공간에 저장 상태가 없을 때 적용한다.
 
-`/news`의 `news=mock` 기본은 전체 24건·분류별 12건의 합성 글과 동일 시각의 커서 경계를 제공한다. `MATE_MOCK_SCENARIOS='{"news":"empty"}'` 또는 `'{"news":"error"}'`로 빈 목록과 오류를 재현한다. 고른 공급원은 dev 재시작 또는 재빌드에서 적용된다. [DEV-51 QA](../qa/mate-news.md#dev-51-qa)
+`/news`의 `news=mock` 기본은 전체 24건·분류별 12건의 합성 글과 동일 시각의 커서 경계를 제공한다. 같은 글의 `/news/[newsId]`에서 합성 CommonMark 본문을 읽을 수 있다. `MATE_MOCK_SCENARIOS='{"news":"empty"}'`는 빈 목록과 부재 상세, `'{"news":"error"}'`는 두 읽기의 조회 장애를 재현한다. 고른 공급원은 dev 재시작 또는 재빌드에서 적용된다. [목록 QA](../qa/mate-news.md#dev-51-qa) · [상세 QA](../qa/mate-news.md#dev-52-local-qa)
 
 ### 가입 회사 근거 확인 · DEV-59
 

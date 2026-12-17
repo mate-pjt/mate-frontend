@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { NewsListQuery } from "@/data/news/contracts";
 import { createHttpNewsRepository } from "@/data/news/http-repository";
 import { createMockNewsRepository } from "@/data/news/mock-repository";
-import { getNewsListHref, readNewsListQuery } from "@/lib/news-list-url";
+import { getNewsDetailHref, getNewsListHref, getNewsReturnHref, readNewsListQuery } from "@/lib/news-list-url";
 
 const firstPage: NewsListQuery = { category: null, after: null };
 const publishedAt = "2026-05-25T03:55:31.123456789+09:00";
@@ -31,6 +31,20 @@ describe("메이트 소식 목록 URL", () => {
     expect(getNewsListHref(firstPage)).toBe("/news");
     expect(readNewsListQuery({})).toEqual(firstPage);
   });
+
+  it("상세 URL에 목록의 분류·커서만 넣고 정밀도 손실 없이 복원한다", () => {
+    const query = { category: "NOTICE", after: { publishedAt, id: largeId } } as const;
+    const detail = new URL(getNewsDetailHref(largeId, query), "https://example.test");
+    expect(detail.pathname).toBe("/news/" + largeId);
+    detail.searchParams.set("returnTo", "https://unrelated.test");
+    expect(getNewsReturnHref(detail.searchParams)).toBe(getNewsListHref(query));
+    expect(getNewsDetailHref(largeId, null)).toBe("/news/" + largeId);
+  });
+
+  it.each(["", "returnTo=//unrelated.test", "category=NOTICE&category=UPDATE", "afterId=1"])(
+    "복귀 문맥이 없거나 잘못되면 기본 목록으로 돌아간다 (%s)",
+    (params) => expect(getNewsReturnHref(new URLSearchParams(params))).toBe("/news"),
+  );
 
   it.each([
     { category: "ALL" },
@@ -111,6 +125,57 @@ describe("공개 메이트 소식 HTTP 계약", () => {
   });
 });
 
+describe("공개 메이트 소식 상세 HTTP 계약", () => {
+  const item = { ...responseItems(1)[0], id: largeId, body: "## 본문\n\n[링크](/qna)" };
+
+  it("정확한 int64 식별자로 비인증 단건 조회하고 승인된 필드만 응답에서 복사한다", async () => {
+    const data = { ...item, privateField: "fixture" };
+    const text = JSON.stringify({ isSuccess: true, data }).replace('"' + largeId + '"', largeId);
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(text));
+    const repo = createHttpNewsRepository("https://example.test/service", fetcher);
+    const signal = new AbortController().signal;
+
+    await expect(repo.getNewsDetail(largeId, signal)).resolves.toEqual(item);
+    const [url, options] = fetcher.mock.calls[0];
+    expect(String(url)).toBe("https://example.test/service/api/v1/news/" + largeId);
+    expect(options).toEqual({ headers: { Accept: "application/json" }, credentials: "omit", cache: "no-store", signal });
+  });
+
+  it.each(["0", "-1", "01", "1\n", "unrelated", "1/2", "9223372036854775808"])(
+    "올바르지 않은 ID는 전송하지 않는다 (%j)",
+    async (id) => {
+      const fetcher = vi.fn<typeof fetch>();
+      await expect(createHttpNewsRepository("https://example.test", fetcher).getNewsDetail(id)).resolves.toBeNull();
+      expect(fetcher).not.toHaveBeenCalled();
+    },
+  );
+
+  it("뉴스 부재와 게이트웨이·권한·서버 오류를 구분한다", async () => {
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ isSuccess: false, code: "NEWS002" }, { status: 404 }))
+      .mockResolvedValueOnce(Response.json({ isSuccess: false, code: "UNRELATED" }, { status: 404 }))
+      .mockResolvedValueOnce(new Response(null, { status: 403 }))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }));
+    const repo = createHttpNewsRepository("https://example.test", fetcher);
+
+    await expect(repo.getNewsDetail(largeId)).resolves.toBeNull();
+    await expect(repo.getNewsDetail(largeId)).rejects.toThrow("상세를 불러오지");
+    await expect(repo.getNewsDetail(largeId)).rejects.toThrow("상세를 불러오지");
+    await expect(repo.getNewsDetail(largeId)).rejects.toThrow("상세를 불러오지");
+  });
+
+  it.each([
+    { ...item, id: "1" },
+    { ...item, publishedAt: "2026-02-29T00:00:00Z" },
+    { ...item, body: "" },
+    { ...item, body: null },
+    { ...item, body: "x".repeat(20_001) },
+  ])("다른 ID나 올바르지 않은 상세 응답을 거부한다", async (data) => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ isSuccess: true, data }));
+    await expect(createHttpNewsRepository("https://example.test", fetcher).getNewsDetail(largeId)).rejects.toThrow("상세 응답");
+  });
+});
+
 describe("공개 소식 목업", () => {
   it("커서 경계에서 동일 발행 시각의 더 작은 ID를 다음 페이지에 표시한다", async () => {
     const repo = createMockNewsRepository("default");
@@ -141,5 +206,15 @@ describe("공개 소식 목업", () => {
   it("빈 목록과 오류 재현을 구분한다", async () => {
     await expect(createMockNewsRepository("empty").getNewsList(firstPage)).resolves.toEqual({ items: [], nextCursor: null });
     await expect(createMockNewsRepository("error").getNewsList(firstPage)).rejects.toThrow();
+  });
+
+  it("같은 합성 상세를 찾고 빈 공급원, 없는 글, 장애를 구분한다", async () => {
+    const repo = createMockNewsRepository("default");
+    const { items: [item] } = await repo.getNewsList(firstPage);
+
+    await expect(repo.getNewsDetail(item.id)).resolves.toMatchObject({ ...item, body: expect.any(String) });
+    await expect(repo.getNewsDetail(largeId)).resolves.toBeNull();
+    await expect(createMockNewsRepository("empty").getNewsDetail(item.id)).resolves.toBeNull();
+    await expect(createMockNewsRepository("error").getNewsDetail(item.id)).rejects.toThrow();
   });
 });

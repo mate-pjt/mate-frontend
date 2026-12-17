@@ -5,9 +5,21 @@ import type { NewsListQuery } from "./contracts";
 import { createHttpNewsRepository } from "./http-repository";
 import { createMockNewsRepository } from "./mock-repository";
 
-export function getNewsList(query: NewsListQuery) {
+function getNewsSource() {
   const config = getDataConfig();
-  if (config.sources.news === "mock") return createMockNewsRepository(config.scenarios.news).getNewsList(query);
+  if (config.sources.news === "mock") {
+    return { repository: createMockNewsRepository(config.scenarios.news), signal: undefined };
+  }
 
-  return createHttpNewsRepository(config.apiEnvironment).getNewsList(query, AbortSignal.timeout(10_000));
+  return { repository: createHttpNewsRepository(config.apiEnvironment), signal: AbortSignal.timeout(10_000) };
+}
+
+export function getNewsList(query: NewsListQuery) {
+  const { repository, signal } = getNewsSource();
+  return repository.getNewsList(query, signal);
+}
+
+export function getNewsDetail(id: string) {
+  const { repository, signal } = getNewsSource();
+  return repository.getNewsDetail(id, signal);
 }
