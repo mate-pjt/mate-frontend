@@ -6,8 +6,9 @@
 | --- | --- |
 | 갱신일 | 2026-12-17 KST |
 | 현재 작업 | — |
-| 다음 작업 | [DEV-52 · 소식 상세·이미지·목록 복귀](tasks/DEV-52.md#dev-52-pol-27-handoff) |
-| 다음 첫 행동 | W02 상세·복귀 시안과 공개 상세의 Markdown·이미지·오류 계약을 현재 목록의 분류·커서 URL과 대조한다. [선정과 인계](tasks/DEV-51.md#dev-51-handoff) |
+| 다음 작업 | 다음 작업 없음 |
+| 다음 첫 행동 | — |
+| DEV-52 검증 근거 | 공개 텍스트 상세·목록 복귀와 실제 개발 API의 비로그인 404를 확인했다. 이미지 활성화는 공개 저장소 계약이 선행인 DEV-67로 인계했다. [검증](../../qa/mate-news.md#dev-52-local-qa) · [리뷰](reviews/DEV-52.md#dev-52-review) · [Git 전달](tasks/DEV-52.md#dev-52-delivery) |
 | DEV-51 검증 근거 | GNB와 공개 목록·분류·커서 페이지를 연결했다. 실제 개발 API의 빈 목록을 확인했고 발행·철회·페이지 표본과 실제 장애는 공동 QA에 있다. [검증](../../qa/mate-news.md#dev-51-qa) · [리뷰](reviews/DEV-51.md#dev-51-review) |
 | DEV-44 확인 근거 | 개발 명세가 조회 실패 시 수기 저장을 지원한다. 조회 성공값 수정과 대표면허 단독 저장, 대상 환경의 호환성이 남아 있다. [계약과 재개 조건](tasks/DEV-44.md#dev-44-contract-20261211) · [O09 QA](../../qa/auth.md#dev-44-contract-qa) · [검토](reviews/DEV-44.md#dev-44-review) |
 | DEV-37 검증 근거 | 인증 회사의 명시 거절과 원본 회사의 사유·이의제기 기한을 연결했다. MERGE-13~16 실제 4차단은 공동 QA에 남는다. [QA](../../qa/company-merge.md#dev-37-local-qa) · [검토](reviews/DEV-37.md#dev-37-review) · [Git 전달](tasks/DEV-37.md#dev-37-delivery) |
@@ -356,7 +357,8 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 | [DEV-50 · 설정·FAQ 의견 보내기 연결](tasks/DEV-50.md#dev-50-close) · **공통 폼 링크·공개 열람·두 진입점 검증** | 개발 | P3 | 완료 | S08 | [POL-26](tasks/POL-26.md) |
 | [POL-27 · 메이트 소식 발행·콘텐츠 공급원 결정](tasks/POL-27.md#pol-27-close) · **공식 API와 공개 조회 정책·문서 범위** | 정책 결정 | P3 | 완료 | W01, W02 | [DOC-001](tasks/DOC-001.md) |
 | [DEV-51 · 메이트 소식 목록·필터·GNB 연결](tasks/DEV-51.md#dev-51-verification) · **로컬 검증·리뷰 및 실제 0건 응답 확인** | 개발 | P3 | 완료 | W01 | [POL-27](tasks/POL-27.md) |
-| [DEV-52 · 소식 상세·이미지·목록 복귀](tasks/DEV-52.md#dev-52-pol-27-handoff) · **[Markdown 상세 계약 제공](audits/2026-12-09-backend-readiness.md#backend-20261209-reopen)·[목록 URL 인계](tasks/DEV-51.md#dev-51-handoff)** | 개발 | P3 | 준비 | W02 | [DEV-51](tasks/DEV-51.md) |
+| [DEV-52 · 소식 상세·목록 복귀](tasks/DEV-52.md#dev-52-verification) · **승인된 텍스트 상세·복귀의 제품 검증과 실제 부재 확인** | 개발 | P3 | 완료 | W02 | [DEV-51](tasks/DEV-51.md) |
+| [DEV-67 · 소식 공개 이미지 표시](tasks/DEV-67.md) · **소식 전용 공개 저장소와 이미지 참조 계약 대기** | 개발 | P3 | 차단 | W02 | [DEV-52](tasks/DEV-52.md) |
 | [POL-28 · 운영 canonical URL·OG 이미지 결정](tasks/POL-28.md#pol-28-contract) · **공통 이미지·발행 기준 승인, 정식 운영 주소 확정 대기** | 정책 결정 | P3 | 차단 | C03 | [DOC-001](tasks/DOC-001.md) |
 | [DEV-53 · OG 이미지·canonical 메타데이터 연결](tasks/DEV-53.md#dev-53-pol-28-handoff) · **POL-28 운영 주소 결정과 공개 자산 확인 선행** | 개발 | P3 | 대기 | C03 | [POL-28](tasks/POL-28.md) |
 | [DEV-54 · 상세 페이지 main 랜드마크 중첩 해소](tasks/DEV-54.md#dev-54-close) · **정상·오류 본문 랜드마크와 접근성 회귀 검증** | 개발 | P3 | 완료 | C04 | [DOC-001](tasks/DOC-001.md) |
@@ -988,3 +990,13 @@ DOC-002는 원본 C01(P3)의 UI 확장과 구분해 기존 문서 오독 방지 
 
 - 전체·업데이트·공지사항의 공개 목록과 GNB, 커서 URL·KST 날짜·로딩·빈 목록·오류를 연결했다. 자동 검사와 Chrome 목업 39개·HTTP 대역 18개, 실제 공개 빈 목록·유효 커서 7개 확인을 통과했다. NEWS-02~05는 공동 QA에서 이어간다. [검증](tasks/DEV-51.md#dev-51-verification) · [리뷰](reviews/DEV-51.md#dev-51-review) · [Git 전달](tasks/DEV-51.md#dev-51-delivery)
 - 다음은 DEV-52다. 게시된 상세 읽기 계약과 W02의 안전한 Markdown·이미지·오류, 현재 목록 URL 복귀 기준을 자체 Gate에서 대조한다. [선정 근거와 첫 행동](tasks/DEV-51.md#dev-51-handoff)
+
+## 2026-12-17 KST · DEV-52 상세 요구사항 확인
+
+- 개발 상세가 비로그인 CommonMark와 `404 NEWS002`를 제공한다. W02 이미지 공개 출처 또는 적용 범위, Markdown 의존성 결정을 확보한 뒤 DEV-52의 요구사항 Gate를 다시 확인한다. [작업 기록](tasks/DEV-52.md#dev-52-readiness-20261217) · [읽기 확인](../../qa/mate-news.md#dev-52-readiness-qa)
+- P0 실제 공동 QA와 결과 취합에는 기존 선행이 남았다. P1~P3 대기 작업은 미완료 선행을 기다리며, 기존 차단·보류를 재선정할 근거가 현재 WBS에 없다. [다음 작업 선정 규칙](workflow.md#next-task-selection)
+
+## 2026-12-17 KST · DEV-52 공개 상세와 이미지 인계
+
+- 사용자 승인 범위의 공개 상세, 안전한 CommonMark와 목록 복귀를 검증했다. 실제 개발 API의 비로그인 부재 상세·빈 목록 복귀를 확인했다. 공개 글·권한과 상태 비교·커서·장애는 공동 QA에서 이어간다. [결정](tasks/DEV-52.md#dev-52-brief) · [검증](../../qa/mate-news.md#dev-52-local-qa) · [리뷰](reviews/DEV-52.md#dev-52-review)
+- 남은 W02 이미지 표시를 [DEV-67](tasks/DEV-67.md)에 연결했다. 공개 저장소의 승인 출처와 Markdown 참조, 정상·실패 표본이 착수 선행이다. 상위 P0~P2와 P3의 기존 선행·차단을 적용한 결과 다음 착수 대상은 없다. [범위 인계](tasks/DEV-52.md#dev-52-handoff)

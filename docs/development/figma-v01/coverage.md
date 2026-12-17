@@ -68,7 +68,7 @@
 | **N04** · 새 알림 자동 반영·재연결 갱신 | P1 | 없음 / 미구현 / REST만 | 코드 및 현재 mate-docs §9 대조 | [DEV-07](tasks/DEV-07.md) | — | [POL-05](tasks/POL-05.md) |
 | **Q01** · FAQ 5개·독립 아코디언·상단 이동 | P3 | 구현 / 구현 / static 콘텐츠 | 기존 QA 7통과·새 mock 재확인 | — | [QA-15](tasks/QA-15.md) | — |
 | **W01** · 메이트 소식 목록·업데이트/공지 필터 | P3 | 없음 / 미구현 / 프론트 공급원 없음 | 코드 대조 | [DEV-51](tasks/DEV-51.md) | — | [POL-27](tasks/POL-27.md) |
-| **W02** · 소식 상세·목록 복귀 | P3 | 없음 / 미구현 / 프론트 계약 없음 | 코드 대조 | [DEV-52](tasks/DEV-52.md) | — | [POL-27](tasks/POL-27.md) |
+| **W02** · 소식 상세·목록 복귀 | P3 | 없음 / 미구현 / 프론트 계약 없음 | 코드 대조 | [DEV-52 · 공개 상세와 복귀](tasks/DEV-52.md) / [DEV-67 · 공개 이미지](tasks/DEV-67.md) | — | [POL-27](tasks/POL-27.md) |
 | **O01** · Google 로그인·가입·callback·세션/로그아웃 | P0 | 구현 / 구현 / API·mock | 계약 테스트·새 mock 로그인/복귀 | [DEV-56](tasks/DEV-56.md) / [DEV-57](tasks/DEV-57.md) | [QA-04](tasks/QA-04.md) / [QA-16](tasks/QA-16.md) | [POL-29](tasks/POL-29.md) |
 | **O02** · 네이버 로그인 | P3 | 준비 중 / 보류 / 프론트 연결 없음 | 코드 대조 | [DEV-48](tasks/DEV-48.md) | — | [POL-24](tasks/POL-24.md) |
 | **O03** · 필수 약관 동의·본문 | P0 | 동의 UI 구현 / 테스트 동의 구현 / 임시 본문/버전 | 코드 대조 | [DEV-01](tasks/DEV-01.md) | [QA-16](tasks/QA-16.md) | [POL-01](tasks/POL-01.md) |

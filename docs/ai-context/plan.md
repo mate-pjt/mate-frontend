@@ -444,3 +444,7 @@ DEV-08 범위의 나의 회사 조회를 연결했다. 회사 정보 조회 권�
 ## 2026-12-17 KST · DEV-51 메이트 소식 공개 목록
 
 POL-27의 공개 읽기를 `/news`와 GNB에 연결한다. 독립 news 공급원은 공개 분류·커서를 사용한다. [범위와 검증](../development/figma-v01/tasks/DEV-51.md#dev-51-brief)과 [브라우저·개발 API 읽기 근거](../qa/mate-news.md#dev-51-qa)를 참조한다. 실행 순서와 상태는 [WBS](../development/figma-v01/README.md)에서 확인한다.
+
+## 2026-12-17 KST · DEV-52 메이트 소식 공개 상세
+
+사용자가 승인한 우선 범위의 공개 상세와 목록의 분류·커서 복귀를 연결했다. CommonMark 본문은 원본 HTML 및 이미지 요청을 막고 이미지 설명을 표시한다. 개발 서버의 부재 사례와 남은 공개 글·장애 사례는 [QA](../qa/mate-news.md#dev-52-local-qa), 승인된 소식 이미지 표시의 선행은 [DEV-67](../development/figma-v01/tasks/DEV-67.md), 현재 순서와 상태는 [WBS](../development/figma-v01/README.md)에서 확인한다.

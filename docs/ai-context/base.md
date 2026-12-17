@@ -13,6 +13,7 @@ Last updated: 2026-12-17
   - `next`: `16.2.9`
   - `react`: `19.2.4`
   - `react-dom`: `19.2.4`
+  - `react-markdown`: `10.1.0` (사용자 승인, 공개 소식 서버 렌더링)
   - `sonner`: `^2.0.8`
 - Development dependencies:
   - TypeScript `^5`

@@ -52,7 +52,7 @@ src/data/
 | `bidAlerts` | 공고별 알림 조회·설정·해제, 본인의 등록 공고 전체·분류별 목록과 선택·전체 해제 | `bid-alerts/client.ts` |
 | `personalFilters` | 개인 필터 조회/저장/초기화 | `personal-filters/client.ts` |
 | `notificationSettings` | 수신 주소, 이메일 인증/재전송/확인, 맞춤 이메일 ON/OFF | `notification-settings/client.ts` |
-| `news` | 메이트 소식 공개 목록·분류·커서 페이지 | `news/server.ts` |
+| `news` | 메이트 소식 공개 목록·분류·커서 페이지와 본문 상세 | `news/server.ts` |
 
 회사 계약은 Directory/Onboarding/Document/Team/Merge/Profile 포트로 나누고 한 factory가 같은 공급원의 포트를 조합한다. 이메일 주소와 ON/OFF도 같은 공급원을 선택하지만 기존 endpoint별 성공/오류 처리는 독립적이다. Q&A는 현재 endpoint가 없는 `static` 콘텐츠이며 api 프로필에서도 static이다.
 
@@ -228,6 +228,7 @@ src/data/
 ## 8. 유지하는 제품/API 정책
 
 - 메이트 소식은 `GET /api/v1/news`에 쿠키·토큰 없이 `no-store`로 접근한다. 전체는 분류를 생략한다. 서버가 필터링한 발행 글의 순서와 최대 10건을 사용한다. `nextCursor`의 시각·int64 ID를 원래 정밀도로 유지해 같은 분류에 전달한다. 응답 오류는 빈 목록과 구분한다. mock은 불변 합성 목록이며 이 그룹의 선택은 기존 계정별 mock 저장소 키에 영향을 주지 않는다. [POL-27](../development/figma-v01/tasks/POL-27.md#pol-27-contract) · [DEV-51 QA](../qa/mate-news.md#dev-51-qa)
+- 공개 소식 상세도 같은 공급원으로 `GET /api/v1/news/{id}`를 읽는다. 양수 int64 ID의 원래 숫자 자릿수와 처음 발행한 시각을 유지하고, 대상이 일치하는 경우 목록 메타데이터와 CommonMark 본문만 복사한다. `404 NEWS002`는 부재이고 다른 HTTP·네트워크·응답 오류는 화면에서 재시도한다. 분류·커서는 상세 API에 전달하지 않으며 목록 복귀 URL을 만드는 데만 사용한다. [DEV-52 계약과 검증](../development/figma-v01/tasks/DEV-52.md#dev-52-brief)
 - 등록 공고의 전체 탭은 `GET /api/v1/me/bid-notice-alerts`에서 category를 생략한다. 보호 Repository는 서버 순서, 페이지와 `counts`를 사용한다. 마감 분류에는 취소를 포함하며, 실제 항목은 내부 공고 ID로 상세에 연결한다. 카드의 유형·기관·계약방법·추정가격은 현 페이지 범위만 `bids` 서버 Repository로 읽는다. 공개 요청은 토큰과 쿠키를 보내지 않으며 보조 조회가 실패해도 보호 목록과 건수는 표시한다. [POL-03 A01](../development/figma-v01/tasks/POL-03.md#pol-03-contract) · [DEV-04 검증](../qa/my-bid-notice-alerts.md#dev-04-local-qa)
 - 등록 목록 mock은 기존 계정별 단건 상태와 같은 탭 저장소를 읽는다. 활성 ID의 현재 공개 상태는 선택된 `bids` 공급원에서 확인해 분류·집계한다. 공개 응답은 메모리에서만 조합한다. 페이지가 바뀌거나 계정 유효 범위가 끝나면 늦은 응답을 폐기한다. 실제 통합은 공동 QA의 실행 식별자와 합성 계정을 확보한 뒤 확인한다. [실제 QA 조건](../qa/my-bid-notice-alerts.md#pol-03-qa)
 - `releaseBidAlerts`는 등록 공고 해제를 위해 인증된 `POST /api/v1/me/bid-notice-alert-releases`를 한 번 보낸다. `SELECTED`는 양의 안전 정수 ID 1~1,000개를 중복 제거해 보내고 `ALL`은 범위만 보낸다. 쓰기의 자동 401 재시도를 끈다. 응답의 `releasedCount`와 `counts`를 검증하고 같은 계정·분류의 목록을 읽어 페이지를 맞춘다. 처리 여부가 불명확할 때도 조회부터 한다. mock은 기존 탭 등록 상태를 쓰며 공개 건수를 계산하는 동안 다른 등록이 바뀌면 겹친 쓰기를 거절한다. [POL-03 A02](../development/figma-v01/tasks/POL-03.md#pol-03-contract) · [DEV-05 로컬 검증](../qa/my-bid-notice-alerts.md#dev-05-local-qa)
